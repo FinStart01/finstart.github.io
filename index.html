@@ -1053,6 +1053,7 @@ function removeGoogleAnalyticsCookies() {
 function setAnalyticsConsent(accepted) {
   try { localStorage.setItem(FINSTART_CONSENT_KEY, accepted ? 'granted' : 'denied'); } catch (e) {}
   if (accepted) {
+    window['ga-disable-' + FINSTART_GA_ID] = false;
     loadFinStartAnalytics();
   } else {
     window['ga-disable-' + FINSTART_GA_ID] = true;
