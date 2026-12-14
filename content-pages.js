@@ -35,7 +35,7 @@ const ANALYSIS_ARTICLES = [
 
 function renderAdvancedClasses(){
  const root=document.getElementById("advanced-classes");if(!root)return;
- root.innerHTML=ADVANCED_LESSONS.map(x=>'<article class="advanced-card reveal" onclick="openAdvancedLesson(\''+x.id+'\')"><div class="topic-num">'+x.number+' · '+x.module+'</div><h3>'+x.title+'</h3><p>'+x.description+'</p><div class="advanced-meta">Advanced class · Worked example · Answer check →</div></article>').join("");
+ root.innerHTML=ADVANCED_LESSONS.map(x=>'<article class="advanced-card reveal" onclick="openAdvancedLesson(\''+x.id+'\')"><div class="topic-num">'+x.number+' · '+x.module+'</div><h3>'+x.title+'</h3><p>'+x.description+'</p><div class="advanced-meta">Advanced topic · Formulae · Worked applications · Practice →</div></article>').join("");
  if(typeof initReveal==="function")initReveal();
 }
 function openAdvancedLesson(id){
@@ -377,3 +377,24 @@ function fsUpdateSimulator(){
  fsRenderProgress();
 }
 document.addEventListener("DOMContentLoaded",()=>{fsOrderCurriculum();fsRenderProgress();fsRenderSimulator();});
+
+
+const FS_EXTENSION_PRACTICE={
+ e1:{q:"A bond portfolio has modified duration 4.0. Estimate the percentage price change if yields rise by 0.30 percentage points.",a:-1.2,t:.02,s:"−4.0 × 0.003 × 100 = −1.20%, before convexity and other effects."},
+ e2:{q:"A call has a €40 strike and a €3 premium. At expiry the underlying is €50. What is the buyer's profit per unit before costs?",a:7,t:.01,s:"Payoff = €50 − €40 = €10. Profit = €10 − €3 premium = €7."},
+ e3:{q:"A nominal interest rate is 4.5% and expected inflation is 2.0%. Calculate the approximate real interest rate (%).",a:2.5,t:.01,s:"Approximate real rate = 4.5% − 2.0% = 2.5%."},
+ e4:{q:"Equity weight is 70%, cost of equity 9%, debt weight 30%, cost of debt 5%, tax rate 20%. Calculate WACC (%).",a:7.5,t:.02,s:"0.70×9% + 0.30×5%×(1−0.20) = 6.3% + 1.2% = 7.5%."},
+ e5:{q:"The fitted model is Spending = 120 + 0.65×Income. If Income is 200 hundreds of euros, calculate predicted spending (€).",a:250,t:.01,s:"120 + 0.65×200 = €250."},
+ e6:{q:"A foreign asset rises 6% and the foreign currency strengthens 2% against the home currency. Calculate the home-currency return (%).",a:8.12,t:.02,s:"(1.06 × 1.02 − 1) × 100 = 8.12%."}
+};
+ADVANCED_EXTENSIONS.forEach(lesson=>{
+ const q=FS_EXTENSION_PRACTICE[lesson.id];if(!q)return;
+ lesson.body+='<div class="practice-box expanded-practice"><h3>Apply the method</h3><p>'+q.q+'</p><label for="fs-ext-answer-'+lesson.id+'">Your numerical answer</label><input class="practice-input" id="fs-ext-answer-'+lesson.id+'" type="number" step="any"><button class="btn btn-ghost" onclick="checkAdvancedExtension(\''+lesson.id+'\')">Check answer</button><div class="practice-feedback" id="fs-ext-feedback-'+lesson.id+'"></div><details class="practice-solution"><summary>Show worked solution</summary><p>'+q.s+'</p></details></div>';
+});
+function checkAdvancedExtension(id){
+ const q=FS_EXTENSION_PRACTICE[id],input=document.getElementById("fs-ext-answer-"+id),out=document.getElementById("fs-ext-feedback-"+id);
+ if(!q||!input||!out)return;const value=Number(input.value);
+ if(input.value.trim()===""||!Number.isFinite(value)){out.textContent="Enter a numerical answer first.";out.className="practice-feedback retry";return;}
+ if(Math.abs(value-q.a)<=q.t){out.textContent="Correct. "+q.s;out.className="practice-feedback good";}
+ else{out.textContent="Not quite. Check the units and calculation, then reveal the worked solution when ready.";out.className="practice-feedback retry";}
+}
