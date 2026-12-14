@@ -342,7 +342,7 @@ function fsOrderCurriculum(){
  if(!container)return;
  const ordered=[
   intro,
-  ...["Module A","Module B","Module D","Module C"].map(label=>
+  ...["Module A","Module B","Module C","Module D"].map(label=>
    blocks.find(b=>(b.querySelector(".module-header h2")?.textContent||"").trim().startsWith(label))
   )
  ].filter(Boolean);
@@ -353,12 +353,12 @@ function fsOrderCurriculum(){
   block.style.marginLeft="auto";
   block.style.marginRight="auto";
   block.style.boxSizing="border-box";
-  const label=index===1?"Module A":index===2?"Module B":index===3?"Module D":index===4?"Module C":null;
+  const label=index===1?"Module A":index===2?"Module B":index===3?"Module C":index===4?"Module D":null;
   if(label){
    const target=block.querySelector(".module-header > div:last-child");
    if(target&&!target.querySelector(".module-priority")){
     const badge=document.createElement("span");badge.className="module-priority";
-    badge.textContent=label==="Module A"?"Priority 1 · Essential foundations":label==="Module B"?"Priority 2 · Market literacy":label==="Module D"?"Priority 3 · Company analysis":"Priority 4 · Risk and behaviour";
+    badge.textContent=label==="Module A"?"Priority 1 · Essential foundations":label==="Module B"?"Priority 2 · Market literacy":label==="Module C"?"Priority 3 · Company analysis":"Priority 4 · Risk and behaviour";
     target.appendChild(badge);
    }
   }
