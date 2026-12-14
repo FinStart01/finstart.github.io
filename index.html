@@ -719,9 +719,9 @@ footer{background:var(--navy);padding:80px 0 40px;border-top:1px solid rgba(184,
       <div class="module-block reveal">
         <div class="module-header"><div class="module-icon">🌱</div><div><h2>New to investing? Start here.</h2><p>A short introduction to the basics. These three lessons are a simple place to begin before exploring the full course.</p></div></div>
         <div class="topics-grid">
-          <div class="topic-card" onclick="openLesson('a1')"><div class="topic-num">INTRO · 1</div><h4>Saving vs Investing</h4><p>Understand the difference between saving money and investing it, and when each makes sense.</p><span class="topic-tag tag-free">Free</span></div>
-          <div class="topic-card" onclick="openLesson('a2')"><div class="topic-num">INTRO · 2</div><h4>Stocks, Bonds, ETFs & Mutual Funds</h4><p>Get to know the main types of investments and what makes them different.</p><span class="topic-tag tag-free">Free</span></div>
-          <div class="topic-card" onclick="openLesson('a3')"><div class="topic-num">INTRO · 3</div><h4>Risk vs Return</h4><p>Learn why investments involve uncertainty and how risk and potential returns are connected.</p><span class="topic-tag tag-free">Free</span></div>
+          <div class="topic-card" onclick="openIntroLesson('a1')"><div class="topic-num">INTRO · 1</div><h4>Saving vs Investing</h4><p>Understand the difference between saving money and investing it, and when each makes sense.</p><span class="topic-tag tag-free">Free</span></div>
+          <div class="topic-card" onclick="openIntroLesson('a2')"><div class="topic-num">INTRO · 2</div><h4>Stocks, Bonds, ETFs & Mutual Funds</h4><p>Get to know the main types of investments and what makes them different.</p><span class="topic-tag tag-free">Free</span></div>
+          <div class="topic-card" onclick="openIntroLesson('a3')"><div class="topic-num">INTRO · 3</div><h4>Risk vs Return</h4><p>Learn why investments involve uncertainty and how risk and potential returns are connected.</p><span class="topic-tag tag-free">Free</span></div>
         </div>
       </div>
       <div class="module-block reveal">
@@ -1691,9 +1691,19 @@ const LESSONS = {
 function openLesson(id) {
   const lesson = LESSONS[id];
   if (!lesson) return;
-  document.getElementById('ld-meta').textContent  = lesson.meta;
+  document.getElementById('ld-meta').textContent  = lesson.meta + ' · Full lesson';
   document.getElementById('ld-title').textContent = lesson.title;
-  document.getElementById('ld-body').innerHTML    = lesson.body;
+  document.getElementById('ld-body').innerHTML    = lesson.body + (typeof renderCorePractice === 'function' ? renderCorePractice(id) : '');
+  document.getElementById('lesson-overlay').classList.add('active');
+  document.getElementById('lesson-drawer').classList.add('active');
+  document.body.style.overflow = 'hidden';
+}
+function openIntroLesson(id) {
+  const lesson = LESSONS[id];
+  if (!lesson) return;
+  document.getElementById('ld-meta').textContent  = 'Introduction · Quick start';
+  document.getElementById('ld-title').textContent = lesson.title;
+  document.getElementById('ld-body').innerHTML    = lesson.body + (typeof renderIntroPractice === 'function' ? renderIntroPractice(id) : '');
   document.getElementById('lesson-overlay').classList.add('active');
   document.getElementById('lesson-drawer').classList.add('active');
   document.body.style.overflow = 'hidden';
