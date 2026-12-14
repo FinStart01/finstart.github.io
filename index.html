@@ -469,6 +469,51 @@ footer{background:var(--navy);padding:80px 0 40px;border-top:1px solid rgba(184,
 .product-card .product-body{min-height:245px}
 .lesson-disclaimer a,.disclaimer a{color:var(--gold);text-decoration:underline}
 
+
+/* Advanced classes and weekly analysis */
+.advanced-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+.advanced-card{background:var(--white);border:1px solid var(--border-light);border-radius:var(--radius-lg);padding:28px;cursor:pointer;transition:all .25s;display:flex;flex-direction:column;min-height:220px}
+.advanced-card:hover{transform:translateY(-4px);box-shadow:var(--shadow-md);border-color:var(--border)}
+.advanced-card .topic-num{font-size:10px;font-weight:700;letter-spacing:2px;color:var(--gold);margin-bottom:12px}
+.advanced-card h3{color:var(--navy);margin-bottom:10px}
+.advanced-card p{font-size:14px;line-height:1.7;flex:1}
+.advanced-card .advanced-meta{font-size:11px;color:var(--text-muted);margin-top:18px}
+.analysis-intro{max-width:760px;margin-bottom:42px}
+.analysis-intro p{margin-top:14px}
+.analysis-note{font-size:13px;color:var(--text-muted);margin-top:30px}
+.analysis-card{background:var(--white);border:1px solid var(--border-light);border-radius:var(--radius-lg);overflow:hidden;cursor:pointer;display:flex;flex-direction:column;transition:all .25s}
+.analysis-card:hover{transform:translateY(-4px);box-shadow:var(--shadow-md)}
+.analysis-card-top{background:linear-gradient(135deg,var(--navy),var(--navy-mid));padding:24px;color:var(--gold-bright);font-size:28px}
+.analysis-card-body{padding:24px;display:flex;flex-direction:column;flex:1}
+.analysis-card-body h3{font-size:22px;color:var(--navy);margin-bottom:10px}
+.analysis-card-body p{font-size:13px;line-height:1.7;flex:1}
+.analysis-card-meta{font-size:11px;color:var(--text-muted);margin-top:18px}
+.analysis-reader-hero{background:var(--navy);padding:138px 0 64px}
+.analysis-reader-hero h1{color:var(--white);font-size:clamp(34px,5vw,60px);max-width:900px}
+.analysis-reader-hero p{color:rgba(255,255,255,.62);font-size:15px;margin-top:16px}
+.analysis-reader-body{max-width:850px;margin:0 auto;padding:60px 24px 100px}
+.analysis-reader-body h2{font-size:30px;color:var(--navy);margin:42px 0 14px;padding-top:30px;border-top:1px solid var(--border-light)}
+.analysis-reader-body h2:first-child{margin-top:0;padding-top:0;border-top:0}
+.analysis-reader-body h3{font-size:22px;color:var(--navy);margin:28px 0 10px}
+.analysis-reader-body p{font-size:16px;line-height:1.85;margin-bottom:18px}
+.analysis-reader-body ul{padding-left:24px;margin:0 0 20px}
+.analysis-reader-body li{color:var(--text-mid);line-height:1.8;margin-bottom:7px}
+.analysis-reader-body a{color:var(--gold);text-decoration:underline;text-underline-offset:3px}
+.analysis-reader-body .analysis-thesis{background:var(--navy);color:rgba(255,255,255,.8);padding:24px 28px;border-radius:var(--radius-lg);margin:28px 0;line-height:1.8}
+.analysis-reader-body .analysis-thesis strong{color:var(--gold-bright)}
+.analysis-reader-body .analysis-sources{background:var(--cream-dark);padding:24px 28px;border-radius:var(--radius-lg);margin-top:46px}
+.analysis-reader-body .analysis-sources h3{margin-top:0}
+.analysis-reader-body .analysis-sources li{font-size:13px}
+.analysis-back{margin-bottom:28px}
+.practice-box{background:var(--white);border:1px solid var(--border);border-radius:var(--radius-lg);padding:24px;margin:28px 0}
+.practice-box h3{margin-top:0}
+.practice-input{width:100%;max-width:240px;padding:12px 14px;border:1px solid var(--border);border-radius:8px;font:500 15px 'Outfit',sans-serif;margin:8px 0 12px}
+.practice-feedback{font-size:13px;font-weight:600;margin-top:12px;min-height:20px}
+.practice-feedback.good{color:#237a43}
+.practice-feedback.retry{color:#a05b12}
+@media(max-width:850px){.nav-inner{padding:16px 20px}.nav-links{gap:14px;flex-wrap:wrap;justify-content:center}.nav-links a{font-size:11px}.advanced-grid{grid-template-columns:1fr}.analysis-reader-body{padding-left:20px;padding-right:20px}}
+@media(max-width:600px){.nav-inner{align-items:flex-start;gap:12px;flex-direction:column}.nav-links{gap:10px;justify-content:flex-start}.nav-actions{align-self:flex-end}.analysis-reader-hero{padding-top:160px}.analysis-reader-body p{font-size:15px}}
+
 </style>
 </head>
 <body>
@@ -482,7 +527,9 @@ footer{background:var(--navy);padding:80px 0 40px;border-top:1px solid rgba(184,
     <ul class="nav-links">
       <li><a onclick="showPage('home')" id="nl-home" class="active">Home</a></li>
       <li><a onclick="showPage('learn')" id="nl-learn">Learn</a></li>
+      <li><a onclick="showPage('advanced')" id="nl-advanced">Advanced</a></li>
       <li><a onclick="showPage('articles')" id="nl-articles">Articles</a></li>
+      <li><a onclick="showPage('analysis')" id="nl-analysis">Analysis</a></li>
       <li><a onclick="showPage('quiz')" id="nl-quiz">Investor Profile</a></li>
       <li><a onclick="showPage('products')" id="nl-products">Products</a></li>
       <li><a onclick="showPage('premium')" id="nl-premium">Premium</a></li>
@@ -759,6 +806,32 @@ footer{background:var(--navy);padding:80px 0 40px;border-top:1px solid rgba(184,
   </section>
 </div>
 
+
+<div id="page-advanced" class="page">
+  <header class="page-hero"><div class="container"><div class="badge" style="margin-bottom:20px;"><span class="badge-dot"></span>Advanced Financial Education</div><h1>Go <em>Deeper.</em></h1><p>Eight classes that build directly on the four Learn modules. Work through the examples, enter your answers and check your reasoning.</p></div></header>
+  <section class="section" style="background:var(--cream);">
+    <div class="container">
+      <div class="disclaimer" style="margin-bottom:36px;"><strong>Education, not advice.</strong> These classes explain analytical methods and use hypothetical data. They do not recommend investments, securities, allocations or transactions. All examples are simplified and exclude costs, taxes and other real-world complications unless stated.</div>
+      <div id="advanced-classes" class="advanced-grid"></div>
+    </div>
+  </section>
+</div>
+
+<div id="page-analysis" class="page">
+  <header class="page-hero"><div class="container"><div class="badge" style="margin-bottom:20px;"><span class="badge-dot"></span>FinStart Analysis</div><h1>Beyond the <em>Headlines.</em></h1><p>Long-form economic analysis on the decisions, incentives and trade-offs shaping markets and the wider economy. These are opinion pieces, not news reports or investment recommendations.</p></div></header>
+  <section class="section" style="background:var(--cream);">
+    <div class="container">
+      <div class="analysis-intro"><div class="label">The Journal</div><h2>Six weeks of <em>economic thinking.</em></h2><p>Each article starts with an event or a set of data, then asks what is driving it and what the usual headlines might be missing. Facts are sourced; the interpretation is mine.</p></div>
+      <div id="analysis-articles" class="articles-grid-full"></div>
+      <p class="analysis-note">New analysis is published weekly. All articles are free to read. Sources are linked at the end of each piece.</p>
+    </div>
+  </section>
+</div>
+
+<div id="page-analysis-reader" class="page">
+  <div id="analysis-reader-content"></div>
+</div>
+
 <div id="page-quiz" class="page">
   <header class="page-hero"><div class="container"><div class="badge" style="margin-bottom:20px;"><span class="badge-dot"></span>Personalised for You</div><h1>Your Investor <em>Profile.</em></h1><p>Answer 8 questions and receive a personalised educational profile with model allocation suggestions.</p></div></header>
   <div class="quiz-wrap">
@@ -989,7 +1062,7 @@ footer{background:var(--navy);padding:80px 0 40px;border-top:1px solid rgba(184,
   <div class="container">
     <div class="footer-grid">
       <div class="footer-brand"><div class="nav-logo" onclick="showPage('home')" style="margin-bottom:12px;"><div class="nav-logo-mark">📈</div>Fin<span>Start</span></div><p>Free financial education for young people in Germany. Built by a student who wants to make personal finance easier to understand.</p></div>
-      <div class="footer-col"><h5>Learn</h5><ul><li><a onclick="showPage('articles')">All Articles</a></li><li><a onclick="showPage('learn')">Foundations</a></li><li><a onclick="showPage('learn')">Market Literacy</a></li><li><a onclick="showPage('learn')">Company Analysis</a></li><li><a onclick="showPage('learn')">Mindset</a></li></ul></div>
+      <div class="footer-col"><h5>Learn</h5><ul><li><a onclick="showPage('articles')">All Articles</a></li><li><a onclick="showPage('learn')">Foundations</a></li><li><a onclick="showPage('advanced')">Advanced classes</a></li><li><a onclick="showPage('analysis')">Economic analysis</a></li><li><a onclick="showPage('learn')">Market Literacy</a></li><li><a onclick="showPage('learn')">Company Analysis</a></li><li><a onclick="showPage('learn')">Mindset</a></li></ul></div>
       <div class="footer-col"><h5>Tools</h5><ul><li><a onclick="showPage('quiz')">Investor Profile Quiz</a></li><li><a onclick="showPage('home');setTimeout(()=>document.getElementById('calculator').scrollIntoView({behavior:'smooth'}),300)">Calculator</a></li><li><a onclick="showPage('products')">Digital Products</a></li><li><a onclick="showPage('premium')">Premium</a></li></ul></div>
       <div class="footer-col"><h5>FinStart</h5><ul><li><a onclick="showPage('about')">About</a></li><li><a href="https://www.youtube.com/@finstart-f6x" target="_blank" rel="noopener noreferrer">YouTube Channel</a></li><li><a onclick="showPage('privacy')">Privacy Policy</a></li><li><a onclick="showPage('terms')">Terms of Service</a></li><li><a href="mailto:hello@finstart.de">Contact</a></li><li><a href="#" onclick="openCookieSettings();return false;">Cookie settings</a></li></ul></div>
     </div>
@@ -1087,7 +1160,8 @@ function showPage(name) {
   const el = document.getElementById('page-' + name);
   if (el) { el.classList.add('active'); window.scrollTo(0, 0); }
   document.querySelectorAll('.nav-links a').forEach(a => a.classList.remove('active'));
-  const nl = document.getElementById('nl-' + name);
+  const navName = name === 'analysis-reader' ? 'analysis' : name;
+  const nl = document.getElementById('nl-' + navName);
   if (nl) nl.classList.add('active');
   initReveal();
 }
@@ -1641,6 +1715,7 @@ document.addEventListener('DOMContentLoaded', () => {
   }, {passive:true});
 });
 </script>
+<script src="content-pages.js"></script>
 <script src="analytics-events.js"></script>
 </body>
 </html>
