@@ -342,7 +342,7 @@ function fsOrderCurriculum(){
  if(!container)return;
  const ordered=[
   intro,
-  ...["Module A","Module B","Module D","Module C"].map(label=>
+  ...["Module A","Module B","Module C","Module D"].map(label=>
    blocks.find(b=>(b.querySelector(".module-header h2")?.textContent||"").trim().startsWith(label))
   )
  ].filter(Boolean);
@@ -354,12 +354,12 @@ function fsOrderCurriculum(){
   block.style.marginLeft="auto";
   block.style.marginRight="auto";
   block.style.boxSizing="border-box";
-  const label=index===1?"Module A":index===2?"Module B":index===3?"Module D":index===4?"Module C":null;
+  const label=index===1?"Module A":index===2?"Module B":index===3?"Module C":index===4?"Module D":null;
   if(label){
    const target=block.querySelector(".module-header > div:last-child");
    if(target&&!target.querySelector(".module-priority")){
     const badge=document.createElement("span");badge.className="module-priority";
-    badge.textContent=label==="Module A"?"Priority 1 · Essential foundations":label==="Module B"?"Priority 2 · Market literacy":label==="Module D"?"Priority 3 · Risk and behaviour":"Priority 4 · Company analysis";
+    badge.textContent=label==="Module A"?"Priority 1 · Essential foundations":label==="Module B"?"Priority 2 · Market literacy":label==="Module C"?"Priority 3 · Risk and behaviour":"Priority 4 · Company analysis";
     target.appendChild(badge);
    }
   }
@@ -372,33 +372,93 @@ if(typeof window.openIntroLesson==="function"&&!window.openIntroLesson.__fsTrack
 if(typeof window.openLesson==="function"&&!window.openLesson.__fsTracked){const original=window.openLesson,wrapped=function(id){original(id);fsAttachCompletion("learn",id);};wrapped.__fsTracked=true;window.openLesson=wrapped;}
 if(typeof window.openAdvancedLesson==="function"&&!window.openAdvancedLesson.__fsTracked){const original=window.openAdvancedLesson,wrapped=function(id){original(id);fsAttachCompletion("advanced",id);};wrapped.__fsTracked=true;window.openAdvancedLesson=wrapped;}
 
-/* ── Interactive portfolio simulator ── */
+/* ── Interactive mean-variance portfolio simulator ── */
 const FS_SIM_ASSETS=[
  {id:"equity",name:"Global equities",ret:7,vol:16,stress:-30},
  {id:"gov",name:"Government bonds",ret:3,vol:5,stress:5},
  {id:"corp",name:"Corporate bonds",ret:4,vol:8,stress:-10},
  {id:"cash",name:"Cash",ret:2,vol:1.5,stress:2}
 ];
-const FS_CORR=[[1,.1,.4,0],[.1,1,.2,.1],[.4,.2,1,.1],[0,.1,.1,1]];
-function fsMoney(n){return new Intl.NumberFormat("en-IE",{style:"currency",currency:"EUR",maximumFractionDigits:0}).format(n);}
+const FS_CORR=[[1,.10,.40,.00],[.10,1,.20,.10],[.40,.20,1,.10],[.00,.10,.10,1]];
+const FS_CORR_PAIRS=[[0,1],[0,2],[0,3],[1,2],[1,3],[2,3]];
+function fsMoney(n){return new Intl.NumberFormat("en-IE",{style:"currency",currency:"EUR",maximumFractionDigits:0}).format(Number.isFinite(n)?n:0);}
 function fsVal(id){const e=document.getElementById(id);return e?Number(e.value):0;}
+function fsChecked(id){const e=document.getElementById(id);return !!(e&&e.checked);}
 function fsRenderSimulator(){
  const root=document.getElementById("portfolio-simulator-root");if(!root)return;
- root.innerHTML='<div class="simulator-layout"><div><section class="sim-panel"><div class="label">1 · Set assumptions</div><h3>Time and contributions</h3><div class="sim-field"><label for="fs-sim-initial">Starting amount (€)</label><input id="fs-sim-initial" type="number" min="0" max="10000000" step="500" value="5000"></div><div class="sim-field"><label for="fs-sim-monthly">Monthly contribution (€)</label><input id="fs-sim-monthly" type="number" min="0" max="100000" step="25" value="100"></div><div class="sim-field"><label for="fs-sim-years">Time horizon (years)</label><input id="fs-sim-years" type="number" min="1" max="50" value="15"></div></section><section class="sim-panel"><div class="label">2 · Explore asset mix</div><h3>Illustrative allocations</h3><p class="sim-note">Move the sliders. The model scales the inputs proportionally so the displayed portfolio totals 100%.</p>'+FS_SIM_ASSETS.map((a,i)=>'<div class="sim-allocation-row"><label for="fs-sim-w-'+a.id+'">'+a.name+'</label><input id="fs-sim-w-'+a.id+'" type="range" min="0" max="100" step="1" value="'+[60,25,10,5][i]+'" oninput="fsUpdateSimulator()"><output id="fs-sim-out-'+a.id+'">0%</output></div>').join("")+'</section><section class="sim-panel"><div class="label">3 · Edit assumptions</div><h3>Expected return and volatility</h3><p class="sim-note">These are illustrative long-run inputs, not forecasts. Change them to see how the output responds.</p><table class="sim-table"><thead><tr><th>Asset</th><th>Return %</th><th>Volatility %</th></tr></thead><tbody>'+FS_SIM_ASSETS.map(a=>'<tr><td>'+a.name+'</td><td><input aria-label="'+a.name+' expected return" id="fs-sim-r-'+a.id+'" type="number" step=".5" value="'+a.ret+'" style="width:64px"></td><td><input aria-label="'+a.name+' volatility" id="fs-sim-v-'+a.id+'" type="number" min="0" step=".5" value="'+a.vol+'" style="width:64px"></td></tr>').join("")+'</tbody></table><button class="btn btn-gold" style="margin-top:18px" onclick="fsUpdateSimulator()">Update simulation</button></section></div><div><section class="sim-panel"><div class="label">4 · Your hypothetical portfolio</div><div class="sim-result-main"><span>Projected value at the end of the period</span><strong id="fs-sim-future">€—</strong><span id="fs-sim-total-contrib">Total contributions: €—</span></div><div class="sim-metrics"><div class="sim-metric"><span>Weighted expected return</span><strong id="fs-sim-return">—</strong></div><div class="sim-metric"><span>Estimated volatility</span><strong id="fs-sim-vol">—</strong></div><div class="sim-metric"><span>Stress scenario return</span><strong id="fs-sim-stress">—</strong></div><div class="sim-metric"><span>Modelled gain / loss</span><strong id="fs-sim-gain">—</strong></div></div><div style="margin-top:22px"><h3>Normalised allocation</h3><div id="fs-sim-allocation"></div></div><p class="sim-note" id="fs-sim-explanation"></p></section><section class="sim-panel"><div class="label">5 · Understand the result</div><h3>Model limitations</h3><p class="sim-note">Expected return is the weighted average of your assumptions. Volatility uses the asset volatilities and a fixed illustrative correlation matrix. The stress scenario applies one hypothetical shock to each asset class at the same time.</p><p class="sim-note">The future value compounds the expected return monthly and assumes each monthly contribution is made at month-end. It does not model changing returns, taxes, fees, inflation, withdrawals or permanent loss. Correlations change over time.</p><p class="sim-note">Illustrative correlations: equities / government bonds 0.10; equities / corporate bonds 0.40; government / corporate bonds 0.20. Other pairings are simplified.</p></section></div></div>';
- root.querySelectorAll('#fs-sim-initial,#fs-sim-monthly,#fs-sim-years,#fs-sim-r-equity,#fs-sim-r-gov,#fs-sim-r-corp,#fs-sim-r-cash,#fs-sim-v-equity,#fs-sim-v-gov,#fs-sim-v-corp,#fs-sim-v-cash').forEach(e=>e.addEventListener("input",fsUpdateSimulator));
+ const pairRows=FS_CORR_PAIRS.map(([i,j])=>'<div class="sim-field"><label for="fs-sim-corr-'+i+'-'+j+'">'+FS_SIM_ASSETS[i].name+' ↔ '+FS_SIM_ASSETS[j].name+' <output id="fs-sim-corr-out-'+i+'-'+j+'">'+FS_CORR[i][j].toFixed(2)+'</output></label><input id="fs-sim-corr-'+i+'-'+j+'" type="range" min="-0.5" max="0.9" step="0.05" value="'+FS_CORR[i][j]+'"></div>').join("");
+ root.innerHTML='<div class="simulator-layout"><div>'+
+ '<section class="sim-panel"><div class="label">1 · Portfolio assumptions</div><h3>Capital and contributions</h3>'+
+ '<div class="sim-field"><label for="fs-sim-initial">Starting amount (€)</label><input id="fs-sim-initial" type="number" min="0" max="10000000" step="500" value="5000"></div>'+
+ '<div class="sim-field"><label for="fs-sim-monthly">Monthly contribution (€)</label><input id="fs-sim-monthly" type="number" min="0" max="100000" step="25" value="100"></div>'+
+ '<div class="sim-field"><label for="fs-sim-years">Time horizon (years)</label><input id="fs-sim-years" type="number" min="1" max="50" value="15"></div>'+
+ '<div class="sim-field"><label for="fs-sim-inflation">Expected annual inflation (%)</label><input id="fs-sim-inflation" type="number" min="-5" max="20" step=".1" value="2"></div>'+
+ '<div class="sim-field"><label for="fs-sim-fee">Annual portfolio fee (%)</label><input id="fs-sim-fee" type="number" min="0" max="5" step=".05" value=".25"></div>'+
+ '<div class="sim-field"><label for="fs-sim-rf">Risk-free rate for Sharpe ratio (%)</label><input id="fs-sim-rf" type="number" min="-5" max="20" step=".1" value="2"></div>'+
+ '<label class="sim-toggle"><input id="fs-sim-use-fee" type="checkbox" checked> Include annual fee in projection</label>'+
+ '<label class="sim-toggle"><input id="fs-sim-real" type="checkbox" checked> Show inflation-adjusted future value</label>'+
+ '<label class="sim-toggle"><input id="fs-sim-start-contrib" type="checkbox"> Contributions made at the start of each month</label></section>'+
+ '<section class="sim-panel"><div class="label">2 · Asset allocation</div><h3>Choose portfolio weights</h3><p class="sim-note">The sliders are normalised proportionally. Their displayed weights always sum to 100%, even if the raw slider values do not.</p>'+
+ FS_SIM_ASSETS.map((a,i)=>'<div class="sim-allocation-row"><label for="fs-sim-w-'+a.id+'">'+a.name+'</label><input id="fs-sim-w-'+a.id+'" type="range" min="0" max="100" step="1" value="'+[60,25,10,5][i]+'"><output id="fs-sim-out-'+a.id+'">0%</output></div>').join("")+
+ '<h3 style="margin-top:22px">Expected return and volatility</h3><p class="sim-note">Edit annual assumptions. These are illustrative inputs, not forecasts.</p>'+
+ '<table class="sim-table"><thead><tr><th>Asset</th><th>Return %</th><th>Volatility %</th></tr></thead><tbody>'+
+ FS_SIM_ASSETS.map(a=>'<tr><td>'+a.name+'</td><td><input aria-label="'+a.name+' expected return" id="fs-sim-r-'+a.id+'" type="number" step=".5" value="'+a.ret+'" style="width:64px"></td><td><input aria-label="'+a.name+' volatility" id="fs-sim-v-'+a.id+'" type="number" min="0" step=".5" value="'+a.vol+'" style="width:64px"></td></tr>').join("")+
+ '</tbody></table></section>'+
+ '<section class="sim-panel"><div class="label">3 · Correlation assumptions</div><h3>Build the correlation matrix</h3>'+
+ '<p class="sim-note">Correlation ranges from −1 (move in opposite directions) to +1 (move together). Edit each pair. The covariance matrix is calculated from covarianceᵢⱼ = σᵢ × σⱼ × ρᵢⱼ.</p>'+
+ '<label class="sim-toggle"><input id="fs-sim-stress-corr" type="checkbox"> Stress correlations by moving them 0.25 closer to +1</label>'+pairRows+
+ '<div id="fs-sim-covariance" class="sim-matrix-wrap"></div></section></div>'+
+ '<div><section class="sim-panel"><div class="label">4 · Portfolio analytics</div><div class="sim-result-main"><span>Projected portfolio value</span><strong id="fs-sim-future">€—</strong><span id="fs-sim-total-contrib">Total contributions: €—</span></div>'+
+ '<div class="sim-metrics"><div class="sim-metric"><span>Expected annual return</span><strong id="fs-sim-return">—</strong></div><div class="sim-metric"><span>Annual volatility (σ)</span><strong id="fs-sim-vol">—</strong></div><div class="sim-metric"><span>Sharpe ratio</span><strong id="fs-sim-sharpe">—</strong></div><div class="sim-metric"><span>Stress scenario return</span><strong id="fs-sim-stress">—</strong></div><div class="sim-metric"><span>Nominal modelled gain</span><strong id="fs-sim-gain">—</strong></div><div class="sim-metric"><span>One-year 1σ range</span><strong id="fs-sim-range">—</strong></div></div>'+
+ '<div id="fs-sim-real-result" class="sim-metric" style="margin-top:14px"><span>Purchasing-power value (today’s euros)</span><strong id="fs-sim-real-value">—</strong></div>'+
+ '<div style="margin-top:22px"><h3>Normalised allocation</h3><div id="fs-sim-allocation"></div></div>'+
+ '<label class="sim-toggle" style="margin-top:18px"><input id="fs-sim-risk-contrib" type="checkbox" checked> Show each asset’s contribution to portfolio risk</label><div id="fs-sim-risk-breakdown"></div>'+
+ '<p class="sim-note" id="fs-sim-explanation"></p></section>'+
+ '<section class="sim-panel"><div class="label">5 · Understand the mathematics</div><h3>How portfolio risk is calculated</h3>'+
+ '<div class="lesson-key"><h4>Covariance matrix</h4><p>Σᵢⱼ = σᵢ σⱼ ρᵢⱼ</p><p>Diagonal entries are variances. Off-diagonal entries are covariances between asset returns.</p></div>'+
+ '<div class="lesson-key"><h4>Portfolio expected return</h4><p>E(Rₚ) = wᵀ μ = Σᵢ wᵢ μᵢ</p></div>'+
+ '<div class="lesson-key"><h4>Portfolio variance and volatility</h4><p>σₚ² = wᵀ Σ w</p><p>σₚ = √(wᵀ Σ w)</p></div>'+
+ '<div class="lesson-key"><h4>Sharpe ratio</h4><p>Sharpe = (E(Rₚ) − Rf) ÷ σₚ</p></div>'+
+ '<p class="sim-note">The model uses annual expected returns and volatilities, a constant correlation matrix and monthly compounding. The one-year range is a simple expected-return ± one-standard-deviation illustration, not a confidence interval or maximum-loss estimate.</p>'+
+ '<p class="sim-note">The stress scenario applies the asset shocks simultaneously. The projection assumes a constant allocation and return assumption; it does not simulate market paths, taxes, withdrawals, trading costs or changing correlations. Actual outcomes can be very different.</p>'+
+ '<p class="sim-note">This is an educational mathematical model, not an investment recommendation. Changing an input changes the model output, not the underlying risk of a real asset.</p></section></div></div>';
+ root.querySelectorAll("input").forEach(e=>e.addEventListener("input",fsUpdateSimulator));
  fsUpdateSimulator();
 }
 function fsUpdateSimulator(){
- const raw=FS_SIM_ASSETS.map(a=>Math.max(0,fsVal("fs-sim-w-"+a.id))),sum=raw.reduce((x,y)=>x+y,0)||1,w=raw.map(x=>x/sum),r=FS_SIM_ASSETS.map(a=>fsVal("fs-sim-r-"+a.id)/100),v=FS_SIM_ASSETS.map(a=>Math.max(0,fsVal("fs-sim-v-"+a.id))/100);
- FS_SIM_ASSETS.forEach((a,i)=>{const o=document.getElementById("fs-sim-out-"+a.id);if(o)o.textContent=(w[i]*100).toFixed(1)+"%";});
- const mean=w.reduce((s,x,i)=>s+x*r[i],0);let variance=0;for(let i=0;i<4;i++)for(let j=0;j<4;j++)variance+=w[i]*w[j]*v[i]*v[j]*FS_CORR[i][j];const vol=Math.sqrt(Math.max(0,variance)),stress=w.reduce((s,x,i)=>s+x*FS_SIM_ASSETS[i].stress/100,0);
- const initial=Math.max(0,fsVal("fs-sim-initial")),monthly=Math.max(0,fsVal("fs-sim-monthly")),years=Math.max(1,Math.min(50,fsVal("fs-sim-years")||1)),months=years*12,mr=Math.pow(Math.max(.000001,1+mean),1/12)-1;
- let future=initial*Math.pow(1+mr,months);future+=Math.abs(mr)<1e-10?monthly*months:monthly*(Math.pow(1+mr,months)-1)/mr;
- const total=initial+monthly*months,put=(id,val)=>{const e=document.getElementById(id);if(e)e.textContent=val;};
- put("fs-sim-future",fsMoney(future));put("fs-sim-total-contrib","Total contributions: "+fsMoney(total));put("fs-sim-return",(mean*100).toFixed(2)+"%");put("fs-sim-vol",(vol*100).toFixed(2)+"%");put("fs-sim-stress",(stress*100).toFixed(2)+"%");put("fs-sim-gain",fsMoney(future-total));
- const a=document.getElementById("fs-sim-allocation");if(a)a.innerHTML=FS_SIM_ASSETS.map((x,i)=>'<div style="margin:12px 0"><div style="display:flex;justify-content:space-between;font-size:12px"><strong>'+x.name+'</strong><span>'+(w[i]*100).toFixed(1)+'%</span></div><div class="sim-bar"><span style="width:'+(w[i]*100)+'%"></span></div></div>').join("");
- put("fs-sim-explanation","The simultaneous stress scenario gives a hypothetical one-period return of "+(stress*100).toFixed(2)+"%. This is one selected shock, not a worst-case estimate. The modelled future value is "+fsMoney(future)+" versus total contributions of "+fsMoney(total)+".");
- fsRenderProgress();
+ const raw=FS_SIM_ASSETS.map(a=>Math.max(0,fsVal("fs-sim-w-"+a.id))),sum=raw.reduce((x,y)=>x+y,0)||1,w=raw.map(x=>x/sum);
+ const mu=FS_SIM_ASSETS.map(a=>fsVal("fs-sim-r-"+a.id)/100),sd=FS_SIM_ASSETS.map(a=>Math.max(0,fsVal("fs-sim-v-"+a.id))/100);
+ const corr=FS_CORR.map(row=>row.slice());
+ FS_CORR_PAIRS.forEach(([i,j])=>{const val=Math.max(-.99,Math.min(.99,fsVal("fs-sim-corr-"+i+"-"+j)));corr[i][j]=corr[j][i]=val;const o=document.getElementById("fs-sim-corr-out-"+i+"-"+j);if(o)o.textContent=val.toFixed(2);});
+ if(fsChecked("fs-sim-stress-corr"))FS_CORR_PAIRS.forEach(([i,j])=>{corr[i][j]=corr[j][i]=Math.min(.99,corr[i][j]+.25*(1-corr[i][j]));});
+ const covariance=sd.map((a,i)=>sd.map((b,j)=>a*b*corr[i][j]));
+ const covW=covariance.map(row=>row.reduce((s,x,j)=>s+x*w[j],0));
+ const variance=w.reduce((s,x,i)=>s+x*covW[i],0),vol=Math.sqrt(Math.max(0,variance));
+ const mean=w.reduce((s,x,i)=>s+x*mu[i],0),rf=fsVal("fs-sim-rf")/100,sharpe=vol>0?(mean-rf)/vol:0;
+ const stress=w.reduce((s,x,i)=>s+x*FS_SIM_ASSETS[i].stress/100,0);
+ const fee=fsChecked("fs-sim-use-fee")?Math.max(0,fsVal("fs-sim-fee"))/100:0,netAnnual=mean-fee;
+ const years=Math.max(1,Math.min(50,fsVal("fs-sim-years")||1)),months=years*12,initial=Math.max(0,fsVal("fs-sim-initial")),monthly=Math.max(0,fsVal("fs-sim-monthly"));
+ const monthlyRate=Math.pow(Math.max(.000001,1+netAnnual),1/12)-1,begin=fsChecked("fs-sim-start-contrib");
+ let future=initial*Math.pow(1+monthlyRate,months);
+ const annuity=Math.abs(monthlyRate)<1e-10?monthly*months:monthly*(Math.pow(1+monthlyRate,months)-1)/monthlyRate;
+ future+=annuity*(begin?(1+monthlyRate):1);
+ const total=initial+monthly*months,inflation=Math.max(-.05,Math.min(.2,fsVal("fs-sim-inflation")/100)),real=future/Math.pow(1+inflation,years);
+ const oneYearLow=mean-vol,oneYearHigh=mean+vol;
+ const put=(id,val)=>{const e=document.getElementById(id);if(e)e.textContent=val;};
+ FS_SIM_ASSETS.forEach((a,i)=>put("fs-sim-out-"+a.id,(w[i]*100).toFixed(1)+"%"));
+ put("fs-sim-future",fsMoney(future));put("fs-sim-total-contrib","Total contributions: "+fsMoney(total));
+ put("fs-sim-return",(mean*100).toFixed(2)+"%");put("fs-sim-vol",(vol*100).toFixed(2)+"%");
+ put("fs-sim-sharpe",vol>0?sharpe.toFixed(2):"N/A");put("fs-sim-stress",(stress*100).toFixed(2)+"%");
+ put("fs-sim-gain",fsMoney(future-total));put("fs-sim-range",(oneYearLow*100).toFixed(1)+"% to "+(oneYearHigh*100).toFixed(1)+"%");
+ put("fs-sim-real-value",fsChecked("fs-sim-real")?fsMoney(real):"Toggle inflation adjustment to view");
+ const realBox=document.getElementById("fs-sim-real-result");if(realBox)realBox.style.display=fsChecked("fs-sim-real")?"block":"none";
+ const allocation=document.getElementById("fs-sim-allocation");
+ if(allocation)allocation.innerHTML=FS_SIM_ASSETS.map((a,i)=>'<div style="margin:12px 0"><div style="display:flex;justify-content:space-between;font-size:12px"><strong>'+a.name+'</strong><span>'+(w[i]*100).toFixed(1)+'%</span></div><div class="sim-bar"><span style="width:'+(w[i]*100)+'%"></span></div></div>').join("");
+ const risk=document.getElementById("fs-sim-risk-breakdown");
+ if(risk)risk.innerHTML=fsChecked("fs-sim-risk-contrib")?FS_SIM_ASSETS.map((a,i)=>{const rc=variance>0?w[i]*covW[i]/variance*100:0;return '<div class="sim-allocation-row"><span>'+a.name+'</span><strong>'+rc.toFixed(1)+'% of variance</strong></div>';}).join(""):"";
+ const matrix=document.getElementById("fs-sim-covariance");
+ if(matrix){let rows='<table class="sim-table"><thead><tr><th>Covariance</th>'+FS_SIM_ASSETS.map(a=>'<th>'+a.name.split(" ")[0]+'</th>').join("")+'</tr></thead><tbody>';covariance.forEach((row,i)=>{rows+='<tr><th>'+FS_SIM_ASSETS[i].name.split(" ")[0]+'</th>'+row.map(x=>'<td>'+x.toFixed(5)+'</td>').join("")+'</tr>';});matrix.innerHTML=rows+'</tbody></table>';}
+ put("fs-sim-explanation","Weighted expected return is "+(mean*100).toFixed(2)+"% per year. The covariance calculation gives annual portfolio volatility of "+(vol*100).toFixed(2)+"%. "+(fsChecked("fs-sim-use-fee")?"The projection deducts an illustrative annual fee of "+(fee*100).toFixed(2)+"%. ":"No fee is deducted. ")+(fsChecked("fs-sim-real")?"The inflation-adjusted value is shown in today's euros. ":"Inflation adjustment is switched off. ")+"The simultaneous stress scenario is "+(stress*100).toFixed(2)+"%.");
 }
 document.addEventListener("DOMContentLoaded",()=>{fsOrderCurriculum();fsRenderProgress();fsRenderSimulator();});
 
