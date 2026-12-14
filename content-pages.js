@@ -337,9 +337,13 @@ function fsMarkComplete(stage,id){const p=fsReadProgress();p[stage+"-"+id]=true;
 function fsOrderCurriculum(){
  const learn=document.getElementById("page-learn");if(!learn)return;
  const blocks=[...learn.querySelectorAll(".module-block")],wanted=["Module A","Module B","Module D","Module C"];
+ const intro=blocks.find(b=>(b.querySelector("h2")?.textContent||"").includes("New to investing"));
+ const moduleContainer=intro?.parentElement;
+ if(!moduleContainer)return;
  wanted.forEach(label=>{
   const block=blocks.find(b=>(b.querySelector("h2")?.textContent||"").includes(label));if(!block)return;
-  const vocab=learn.querySelector(".vocab-section");if(vocab)vocab.before(block);
+  // Keep every module inside the original .container so its horizontal page margins remain intact.
+  moduleContainer.appendChild(block);
   const target=block.querySelector(".module-header > div:last-child");
   if(target&&!target.querySelector(".module-priority")){const badge=document.createElement("span");badge.className="module-priority";badge.textContent=label==="Module A"?"Priority 1 · Essential foundations":label==="Module B"?"Priority 2 · Market literacy":label==="Module D"?"Priority 3 · Risk and behaviour":"Priority 4 · Company analysis";target.appendChild(badge);}
  });
