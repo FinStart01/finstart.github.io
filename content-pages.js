@@ -365,9 +365,7 @@ function fsOrderCurriculum(){
   }
  });
 }
-// Run whether this file loads before or after DOMContentLoaded; retain the event hook as well.
-if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",fsOrderCurriculum);
-else fsOrderCurriculum();
+// Curriculum ordering is handled by the single initialisation block below.
 if(typeof window.openIntroLesson==="function"&&!window.openIntroLesson.__fsTracked){const original=window.openIntroLesson,wrapped=function(id){original(id);fsAttachCompletion("intro",id);};wrapped.__fsTracked=true;window.openIntroLesson=wrapped;}
 if(typeof window.openLesson==="function"&&!window.openLesson.__fsTracked){const original=window.openLesson,wrapped=function(id){original(id);fsAttachCompletion("learn",id);};wrapped.__fsTracked=true;window.openLesson=wrapped;}
 if(typeof window.openAdvancedLesson==="function"&&!window.openAdvancedLesson.__fsTracked){const original=window.openAdvancedLesson,wrapped=function(id){original(id);fsAttachCompletion("advanced",id);};wrapped.__fsTracked=true;window.openAdvancedLesson=wrapped;}
@@ -460,7 +458,9 @@ function fsUpdateSimulator(){
  if(matrix){let rows='<table class="sim-table"><thead><tr><th>Covariance</th>'+FS_SIM_ASSETS.map(a=>'<th>'+a.name.split(" ")[0]+'</th>').join("")+'</tr></thead><tbody>';covariance.forEach((row,i)=>{rows+='<tr><th>'+FS_SIM_ASSETS[i].name.split(" ")[0]+'</th>'+row.map(x=>'<td>'+x.toFixed(5)+'</td>').join("")+'</tr>';});matrix.innerHTML=rows+'</tbody></table>';}
  put("fs-sim-explanation","Weighted expected return is "+(mean*100).toFixed(2)+"% per year. The covariance calculation gives annual portfolio volatility of "+(vol*100).toFixed(2)+"%. "+(fsChecked("fs-sim-use-fee")?"The projection deducts an illustrative annual fee of "+(fee*100).toFixed(2)+"%. ":"No fee is deducted. ")+(fsChecked("fs-sim-real")?"The inflation-adjusted value is shown in today's euros. ":"Inflation adjustment is switched off. ")+"The simultaneous stress scenario is "+(stress*100).toFixed(2)+"%.");
 }
-document.addEventListener("DOMContentLoaded",()=>{fsOrderCurriculum();fsRenderProgress();fsRenderSimulator();});
+const fsInitialise=()=>{fsOrderCurriculum();fsRenderProgress();fsRenderSimulator();};
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",fsInitialise,{once:true});
+else fsInitialise();
 
 
 const FS_EXTENSION_PRACTICE={
