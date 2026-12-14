@@ -302,3 +302,78 @@ const ADVANCED_EXTENSIONS = [{"id":"e1","module":"E · Fixed Income","number":"E
 ADVANCED_LESSONS.push(...ADVANCED_EXTENSIONS);
 
 document.addEventListener("DOMContentLoaded",()=>{renderAdvancedClasses();renderAnalysisList();});
+
+
+/* ── FinStart curriculum progress and achievements ── */
+const FS_PROGRESS_KEY="finstart_curriculum_progress_v1";
+const FS_INTRO_ORDER=["a1","a2","a3"];
+const FS_CORE_ORDER=["a1","a2","a3","a4","a5","a6","b1","b2","b3","b4","b5","b6","d1","d2","d3","d4","d5","d6","c1","c2","c3","c4","c5"];
+const FS_ADVANCED_ORDER=["a1","a2","b1","b2","c1","c2","d1","d2","e1","e2","e3","e4","e5","e6"];
+function fsReadProgress(){try{const p=JSON.parse(localStorage.getItem(FS_PROGRESS_KEY)||"{}");return p&&typeof p==="object"?p:{};}catch(e){return {};}}
+function fsWriteProgress(p){try{localStorage.setItem(FS_PROGRESS_KEY,JSON.stringify(p));}catch(e){}}
+function fsCount(stage){const p=fsReadProgress(),a=stage==="intro"?FS_INTRO_ORDER.map(x=>"intro-"+x):stage==="learn"?FS_CORE_ORDER.map(x=>"learn-"+x):FS_ADVANCED_ORDER.map(x=>"advanced-"+x);return a.filter(k=>p[k]).length;}
+function fsRenderProgress(){
+ const all=[...FS_INTRO_ORDER.map(x=>"intro-"+x),...FS_CORE_ORDER.map(x=>"learn-"+x),...FS_ADVANCED_ORDER.map(x=>"advanced-"+x)],p=fsReadProgress(),done=all.filter(k=>p[k]).length,core=fsCount("learn"),intro=fsCount("intro"),adv=fsCount("advanced"),pct=Math.round(done/all.length*100);
+ const root=document.getElementById("curriculum-progress");
+ if(root)root.innerHTML='<div><div class="label">Your learning dashboard</div><h3>'+done+' of '+all.length+' curriculum lessons completed</h3><p>Progress is saved on this browser. You can learn without creating an account.</p></div><div class="curriculum-progress-meta">'+pct+'% complete</div><div class="curriculum-progress-bar"><div class="curriculum-progress-fill" style="width:'+pct+'%"></div></div><div class="curriculum-progress-meta">Introduction '+intro+'/3 · Core Learn '+core+'/23 · Advanced '+adv+'/14</div><div class="curriculum-progress-meta">'+(core===23?'Core complete · Advanced is your next stage':'Recommended: finish Learn before moving to Advanced')+'</div>';
+ const count=document.getElementById("core-completion-count");if(count)count.textContent=core+" / 23 core lessons complete";
+ const badges=[["First Step","Complete your first lesson.",done>=1],["Consistent Learner","Complete five lessons.",done>=5],["Core Foundations","Complete all 23 core Learn lessons.",core===23],["Advanced Analyst","Complete your first Advanced class.",adv>=1],["Curriculum Finisher","Complete every curriculum lesson.",done===all.length]];
+ const b=document.getElementById("fs-achievements");if(b)b.innerHTML=badges.map(x=>'<div class="sim-metric"><span>'+(x[2]?'Unlocked':'Locked')+'</span><strong style="font-size:17px">'+(x[2]?'🏅 ':'🔒 ')+x[0]+'</strong><p class="sim-note">'+x[1]+'</p></div>').join("");
+}
+function fsOpenNext(stage,id){
+ const order=stage==="intro"?FS_INTRO_ORDER:stage==="learn"?FS_CORE_ORDER:FS_ADVANCED_ORDER,next=order[order.indexOf(id)+1];
+ if(stage==="intro"){if(next)openIntroLesson(next);else openLesson("a1");}
+ else if(stage==="learn"){if(next)openLesson(next);else showPage("advanced");}
+ else if(next)openAdvancedLesson(next);else{closeLesson();showPage("learn");}
+}
+function fsAttachCompletion(stage,id){
+ const root=document.getElementById("ld-body");if(!root)return;
+ const key=stage+"-"+id,done=!!fsReadProgress()[key],old=root.querySelector(".lesson-completion-panel");if(old)old.remove();
+ const order=stage==="intro"?FS_INTRO_ORDER:stage==="learn"?FS_CORE_ORDER:FS_ADVANCED_ORDER,last=order.indexOf(id)===order.length-1,panel=document.createElement("section");panel.className="lesson-completion-panel";
+ panel.innerHTML='<h3>'+(done?'Lesson completed':'Finish this lesson')+'</h3><p>Mark this lesson complete after working through the explanation and attempting the questions. Your progress is saved on this browser.</p><button class="btn btn-gold" type="button" data-stage="'+stage+'" data-id="'+id+'" onclick="fsMarkComplete(this.dataset.stage,this.dataset.id)">'+(done?'Completed ✓':'Mark lesson complete')+'</button> <button class="btn btn-ghost" type="button" data-stage="'+stage+'" data-id="'+id+'" onclick="fsOpenNext(this.dataset.stage,this.dataset.id)">'+(last?(stage==="learn"?"Continue to Advanced →":"Finish stage"):"Next lesson →")+'</button><div class="completion-status">'+(stage==="intro"?"Introduction":stage==="learn"?"Core Learn":"Advanced")+' · '+(order.indexOf(id)+1)+' of '+order.length+'</div>';
+ root.appendChild(panel);
+}
+function fsMarkComplete(stage,id){const p=fsReadProgress();p[stage+"-"+id]=true;fsWriteProgress(p);fsRenderProgress();fsAttachCompletion(stage,id);}
+function fsOrderCurriculum(){
+ const learn=document.getElementById("page-learn");if(!learn)return;
+ const blocks=[...learn.querySelectorAll(".module-block")],wanted=["Module A","Module B","Module D","Module C"];
+ wanted.forEach(label=>{
+  const block=blocks.find(b=>(b.querySelector("h2")?.textContent||"").includes(label));if(!block)return;
+  const vocab=learn.querySelector(".vocab-section");if(vocab)vocab.before(block);
+  const target=block.querySelector(".module-header > div:last-child");
+  if(target&&!target.querySelector(".module-priority")){const badge=document.createElement("span");badge.className="module-priority";badge.textContent=label==="Module A"?"Priority 1 · Essential foundations":label==="Module B"?"Priority 2 · Market literacy":label==="Module D"?"Priority 3 · Risk and behaviour":"Priority 4 · Company analysis";target.appendChild(badge);}
+ });
+}
+if(typeof window.openIntroLesson==="function"&&!window.openIntroLesson.__fsTracked){const original=window.openIntroLesson,wrapped=function(id){original(id);fsAttachCompletion("intro",id);};wrapped.__fsTracked=true;window.openIntroLesson=wrapped;}
+if(typeof window.openLesson==="function"&&!window.openLesson.__fsTracked){const original=window.openLesson,wrapped=function(id){original(id);fsAttachCompletion("learn",id);};wrapped.__fsTracked=true;window.openLesson=wrapped;}
+if(typeof window.openAdvancedLesson==="function"&&!window.openAdvancedLesson.__fsTracked){const original=window.openAdvancedLesson,wrapped=function(id){original(id);fsAttachCompletion("advanced",id);};wrapped.__fsTracked=true;window.openAdvancedLesson=wrapped;}
+
+/* ── Interactive portfolio simulator ── */
+const FS_SIM_ASSETS=[
+ {id:"equity",name:"Global equities",ret:7,vol:16,stress:-30},
+ {id:"gov",name:"Government bonds",ret:3,vol:5,stress:5},
+ {id:"corp",name:"Corporate bonds",ret:4,vol:8,stress:-10},
+ {id:"cash",name:"Cash",ret:2,vol:1.5,stress:2}
+];
+const FS_CORR=[[1,.1,.4,0],[.1,1,.2,.1],[.4,.2,1,.1],[0,.1,.1,1]];
+function fsMoney(n){return new Intl.NumberFormat("en-IE",{style:"currency",currency:"EUR",maximumFractionDigits:0}).format(n);}
+function fsVal(id){const e=document.getElementById(id);return e?Number(e.value):0;}
+function fsRenderSimulator(){
+ const root=document.getElementById("portfolio-simulator-root");if(!root)return;
+ root.innerHTML='<div class="simulator-layout"><div><section class="sim-panel"><div class="label">1 · Set assumptions</div><h3>Time and contributions</h3><div class="sim-field"><label for="fs-sim-initial">Starting amount (€)</label><input id="fs-sim-initial" type="number" min="0" max="10000000" step="500" value="5000"></div><div class="sim-field"><label for="fs-sim-monthly">Monthly contribution (€)</label><input id="fs-sim-monthly" type="number" min="0" max="100000" step="25" value="100"></div><div class="sim-field"><label for="fs-sim-years">Time horizon (years)</label><input id="fs-sim-years" type="number" min="1" max="50" value="15"></div></section><section class="sim-panel"><div class="label">2 · Explore asset mix</div><h3>Illustrative allocations</h3><p class="sim-note">Move the sliders. The model scales the inputs proportionally so the displayed portfolio totals 100%.</p>'+FS_SIM_ASSETS.map((a,i)=>'<div class="sim-allocation-row"><label for="fs-sim-w-'+a.id+'">'+a.name+'</label><input id="fs-sim-w-'+a.id+'" type="range" min="0" max="100" step="1" value="'+[60,25,10,5][i]+'" oninput="fsUpdateSimulator()"><output id="fs-sim-out-'+a.id+'">0%</output></div>').join("")+'</section><section class="sim-panel"><div class="label">3 · Edit assumptions</div><h3>Expected return and volatility</h3><p class="sim-note">These are illustrative long-run inputs, not forecasts. Change them to see how the output responds.</p><table class="sim-table"><thead><tr><th>Asset</th><th>Return %</th><th>Volatility %</th></tr></thead><tbody>'+FS_SIM_ASSETS.map(a=>'<tr><td>'+a.name+'</td><td><input aria-label="'+a.name+' expected return" id="fs-sim-r-'+a.id+'" type="number" step=".5" value="'+a.ret+'" style="width:64px"></td><td><input aria-label="'+a.name+' volatility" id="fs-sim-v-'+a.id+'" type="number" min="0" step=".5" value="'+a.vol+'" style="width:64px"></td></tr>').join("")+'</tbody></table><button class="btn btn-gold" style="margin-top:18px" onclick="fsUpdateSimulator()">Update simulation</button></section></div><div><section class="sim-panel"><div class="label">4 · Your hypothetical portfolio</div><div class="sim-result-main"><span>Projected value at the end of the period</span><strong id="fs-sim-future">€—</strong><span id="fs-sim-total-contrib">Total contributions: €—</span></div><div class="sim-metrics"><div class="sim-metric"><span>Weighted expected return</span><strong id="fs-sim-return">—</strong></div><div class="sim-metric"><span>Estimated volatility</span><strong id="fs-sim-vol">—</strong></div><div class="sim-metric"><span>Stress scenario return</span><strong id="fs-sim-stress">—</strong></div><div class="sim-metric"><span>Modelled gain / loss</span><strong id="fs-sim-gain">—</strong></div></div><div style="margin-top:22px"><h3>Normalised allocation</h3><div id="fs-sim-allocation"></div></div><p class="sim-note" id="fs-sim-explanation"></p></section><section class="sim-panel"><div class="label">5 · Understand the result</div><h3>Model limitations</h3><p class="sim-note">Expected return is the weighted average of your assumptions. Volatility uses the asset volatilities and a fixed illustrative correlation matrix. The stress scenario applies one hypothetical shock to each asset class at the same time.</p><p class="sim-note">The future value compounds the expected return monthly and assumes each monthly contribution is made at month-end. It does not model changing returns, taxes, fees, inflation, withdrawals or permanent loss. Correlations change over time.</p><p class="sim-note">Illustrative correlations: equities / government bonds 0.10; equities / corporate bonds 0.40; government / corporate bonds 0.20. Other pairings are simplified.</p></section></div></div>';
+ root.querySelectorAll('#fs-sim-initial,#fs-sim-monthly,#fs-sim-years,#fs-sim-r-equity,#fs-sim-r-gov,#fs-sim-r-corp,#fs-sim-r-cash,#fs-sim-v-equity,#fs-sim-v-gov,#fs-sim-v-corp,#fs-sim-v-cash').forEach(e=>e.addEventListener("input",fsUpdateSimulator));
+ fsUpdateSimulator();
+}
+function fsUpdateSimulator(){
+ const raw=FS_SIM_ASSETS.map(a=>Math.max(0,fsVal("fs-sim-w-"+a.id))),sum=raw.reduce((x,y)=>x+y,0)||1,w=raw.map(x=>x/sum),r=FS_SIM_ASSETS.map(a=>fsVal("fs-sim-r-"+a.id)/100),v=FS_SIM_ASSETS.map(a=>Math.max(0,fsVal("fs-sim-v-"+a.id))/100);
+ FS_SIM_ASSETS.forEach((a,i)=>{const o=document.getElementById("fs-sim-out-"+a.id);if(o)o.textContent=(w[i]*100).toFixed(1)+"%";});
+ const mean=w.reduce((s,x,i)=>s+x*r[i],0);let variance=0;for(let i=0;i<4;i++)for(let j=0;j<4;j++)variance+=w[i]*w[j]*v[i]*v[j]*FS_CORR[i][j];const vol=Math.sqrt(Math.max(0,variance)),stress=w.reduce((s,x,i)=>s+x*FS_SIM_ASSETS[i].stress/100,0);
+ const initial=Math.max(0,fsVal("fs-sim-initial")),monthly=Math.max(0,fsVal("fs-sim-monthly")),years=Math.max(1,Math.min(50,fsVal("fs-sim-years")||1)),months=years*12,mr=Math.pow(Math.max(.000001,1+mean),1/12)-1;
+ let future=initial*Math.pow(1+mr,months);future+=Math.abs(mr)<1e-10?monthly*months:monthly*(Math.pow(1+mr,months)-1)/mr;
+ const total=initial+monthly*months,put=(id,val)=>{const e=document.getElementById(id);if(e)e.textContent=val;};
+ put("fs-sim-future",fsMoney(future));put("fs-sim-total-contrib","Total contributions: "+fsMoney(total));put("fs-sim-return",(mean*100).toFixed(2)+"%");put("fs-sim-vol",(vol*100).toFixed(2)+"%");put("fs-sim-stress",(stress*100).toFixed(2)+"%");put("fs-sim-gain",fsMoney(future-total));
+ const a=document.getElementById("fs-sim-allocation");if(a)a.innerHTML=FS_SIM_ASSETS.map((x,i)=>'<div style="margin:12px 0"><div style="display:flex;justify-content:space-between;font-size:12px"><strong>'+x.name+'</strong><span>'+(w[i]*100).toFixed(1)+'%</span></div><div class="sim-bar"><span style="width:'+(w[i]*100)+'%"></span></div></div>').join("");
+ put("fs-sim-explanation","The simultaneous stress scenario gives a hypothetical one-period return of "+(stress*100).toFixed(2)+"%. This is one selected shock, not a worst-case estimate. The modelled future value is "+fsMoney(future)+" versus total contributions of "+fsMoney(total)+".");
+ fsRenderProgress();
+}
+document.addEventListener("DOMContentLoaded",()=>{fsOrderCurriculum();fsRenderProgress();fsRenderSimulator();});
