@@ -336,18 +336,38 @@ function fsAttachCompletion(stage,id){
 function fsMarkComplete(stage,id){const p=fsReadProgress();p[stage+"-"+id]=true;fsWriteProgress(p);fsRenderProgress();fsAttachCompletion(stage,id);}
 function fsOrderCurriculum(){
  const learn=document.getElementById("page-learn");if(!learn)return;
- const blocks=[...learn.querySelectorAll(".module-block")],wanted=["Module A","Module B","Module D","Module C"];
- const intro=blocks.find(b=>(b.querySelector("h2")?.textContent||"").includes("New to investing"));
- const moduleContainer=intro?.parentElement;
- if(!moduleContainer)return;
- wanted.forEach(label=>{
-  const block=blocks.find(b=>(b.querySelector("h2")?.textContent||"").includes(label));if(!block)return;
-  // Keep every module inside the original .container so its horizontal page margins remain intact.
-  moduleContainer.appendChild(block);
-  const target=block.querySelector(".module-header > div:last-child");
-  if(target&&!target.querySelector(".module-priority")){const badge=document.createElement("span");badge.className="module-priority";badge.textContent=label==="Module A"?"Priority 1 · Essential foundations":label==="Module B"?"Priority 2 · Market literacy":label==="Module D"?"Priority 3 · Risk and behaviour":"Priority 4 · Company analysis";target.appendChild(badge);}
+ const blocks=[...learn.querySelectorAll(".module-block")];
+ const intro=blocks.find(b=>(b.querySelector(".module-header h2")?.textContent||"").trim().startsWith("New to investing"));
+ const container=intro?.parentElement;
+ if(!container)return;
+ const ordered=[
+  intro,
+  ...["Module A","Module B","Module D","Module C"].map(label=>
+   blocks.find(b=>(b.querySelector(".module-header h2")?.textContent||"").trim().startsWith(label))
+  )
+ ].filter(Boolean);
+ ordered.forEach((block,index)=>{
+  container.appendChild(block);
+  // Match the Advanced page's centred content width even if a surrounding layout rule changes.
+  block.style.width="100%";
+  block.style.maxWidth="1144px";
+  block.style.marginLeft="auto";
+  block.style.marginRight="auto";
+  block.style.boxSizing="border-box";
+  const label=index===1?"Module A":index===2?"Module B":index===3?"Module D":index===4?"Module C":null;
+  if(label){
+   const target=block.querySelector(".module-header > div:last-child");
+   if(target&&!target.querySelector(".module-priority")){
+    const badge=document.createElement("span");badge.className="module-priority";
+    badge.textContent=label==="Module A"?"Priority 1 · Essential foundations":label==="Module B"?"Priority 2 · Market literacy":label==="Module D"?"Priority 3 · Risk and behaviour":"Priority 4 · Company analysis";
+    target.appendChild(badge);
+   }
+  }
  });
 }
+// Run whether this file loads before or after DOMContentLoaded; retain the event hook as well.
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",fsOrderCurriculum);
+else fsOrderCurriculum();
 if(typeof window.openIntroLesson==="function"&&!window.openIntroLesson.__fsTracked){const original=window.openIntroLesson,wrapped=function(id){original(id);fsAttachCompletion("intro",id);};wrapped.__fsTracked=true;window.openIntroLesson=wrapped;}
 if(typeof window.openLesson==="function"&&!window.openLesson.__fsTracked){const original=window.openLesson,wrapped=function(id){original(id);fsAttachCompletion("learn",id);};wrapped.__fsTracked=true;window.openLesson=wrapped;}
 if(typeof window.openAdvancedLesson==="function"&&!window.openAdvancedLesson.__fsTracked){const original=window.openAdvancedLesson,wrapped=function(id){original(id);fsAttachCompletion("advanced",id);};wrapped.__fsTracked=true;window.openAdvancedLesson=wrapped;}
