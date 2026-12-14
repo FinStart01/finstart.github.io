@@ -221,7 +221,7 @@ function checkLearningAnswer(prefix,id,index){
 }
 
 const ADVANCED_EXTRA = {
-a1:{worked:"<h2>Further worked problem: real value over several years</h2><p>Suppose €10,000 earns a nominal 4% each year while inflation is 2.5%. The exact real annual return is (1.04 ÷ 1.025) − 1 = 1.4634%. After five years, the purchasing-power multiplier is (1.04 ÷ 1.025)<sup>5</sup>, approximately 1.075. A nominal balance of €12,166.53 therefore buys about €10,751 in starting-year prices.</p><p><strong>Formula:</strong> Real FV = PV × [(1 + nominal return) ÷ (1 + inflation)]<sup>n</sup>. This assumes constant annual rates.</p>",questions:[
+a1:{worked:"<h2>Further worked problem: real value over several years</h2><p>Suppose €10,000 earns a nominal 4% each year while inflation is 2.5%. The exact real annual return is (1.04 ÷ 1.025) − 1 = 1.4634%. After five years, the purchasing-power multiplier is (1.04 ÷ 1.025)<sup>5</sup>, approximately 1.075. A nominal balance of €12,166.53 therefore buys about €10,753 in starting-year prices.</p><p><strong>Formula:</strong> Real FV = PV × [(1 + nominal return) ÷ (1 + inflation)]<sup>n</sup>. This assumes constant annual rates.</p>",questions:[
 {q:"Nominal return is 6% and inflation is 3%. Calculate the exact real return (%) to two decimals.",a:2.91,t:0.02,solution:"(1.06 ÷ 1.03 − 1) × 100 = 2.91%."},
 {q:"€5,000 is held for 3 years with nominal growth of 5% and inflation of 2% each year. Calculate its real value in starting-year euros, rounded to the nearest euro.",a:5445,t:2,solution:"5,000 × (1.05 ÷ 1.02)³ ≈ €5,445."},
 {q:"If nominal return is 2% and inflation is 4%, calculate exact real return (%) to two decimals.",a:-1.92,t:0.02,solution:"(1.02 ÷ 1.04 − 1) × 100 = −1.92%."}
