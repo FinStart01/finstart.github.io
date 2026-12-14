@@ -65,3 +65,220 @@ function openAnalysis(id){
  showPage("analysis-reader");
 }
 document.addEventListener("DOMContentLoaded",()=>{renderAdvancedClasses();renderAnalysisList();});
+
+
+/* Expanded learning exercises: worked applications and auto-checked practice. */
+const INTRO_PRACTICE = {
+ a1:{title:"Quick check",questions:[
+  {q:"You put €800 into savings and receive €24 interest over a year. What is the simple annual interest rate (%)?",a:3,t:0.01,solution:"€24 ÷ €800 × 100 = 3%."},
+  {q:"A goal costs €600 and you have saved €450. How much more do you need (€)?",a:150,t:0.01,solution:"€600 − €450 = €150. The key distinction is matching the time horizon and risk of the money to the goal."}
+ ]},
+ a2:{title:"Quick check",questions:[
+  {q:"A share costs €40. You buy 5 shares. What is the total purchase value before fees (€)?",a:200,t:0.01,solution:"5 × €40 = €200."},
+  {q:"A bond has a face value of €1,000 and a 4% annual coupon. How much coupon interest is paid per year (€)?",a:40,t:0.01,solution:"€1,000 × 0.04 = €40. Actual bond prices can move as market interest rates change."}
+ ]},
+ a3:{title:"Quick check",questions:[
+  {q:"An asset rises from €100 to €108. What is its return (%)?",a:8,t:0.01,solution:"(€108 ÷ €100 − 1) × 100 = 8%."},
+  {q:"A €100 holding falls by 15%. What is its new value (€)?",a:85,t:0.01,solution:"€100 × (1 − 0.15) = €85. A possible return is never guaranteed."}
+ ]}
+};
+
+const CORE_PRACTICE = {
+ a1:{worked:"<h2>Worked application: compare two ways to hold money</h2><p>Suppose €2,000 is held in an account paying 2.8% simple annual interest for one year. Interest is <strong>I = P × r × t</strong> = €2,000 × 0.028 × 1 = €56. The ending balance is €2,056 before tax or fees. This is a predictable contractual rate only if the account terms guarantee it for the period; investment returns are different because their future value is uncertain.</p><p><strong>Useful distinction:</strong> liquidity describes how quickly an asset can be converted into spendable money. Volatility describes how much its market value fluctuates. They are separate characteristics.</p>",questions:[
+ {q:"€3,500 earns 2% simple interest for 18 months. Calculate the interest earned (€).",a:105,t:0.02,solution:"I = P × r × t = 3,500 × 0.02 × 1.5 = €105."},
+ {q:"You need €1,200 in 10 months. A savings account holds €1,150 today. Ignoring interest, what is the shortfall (€)?",a:50,t:0.01,solution:"€1,200 − €1,150 = €50."},
+ {q:"A €5,000 deposit earns 3% simple interest for 2 years. What is the ending balance (€)?",a:5300,t:0.5,solution:"Interest = 5,000 × 0.03 × 2 = €300; ending balance = €5,300."}
+ ]},
+ a2:{worked:"<h2>Worked application: ownership and bond income</h2><p>Equity represents a residual ownership claim. If a company has 2 million shares and you own 100 shares, your fraction is <strong>100 ÷ 2,000,000 = 0.005%</strong>. That does not mean you control the company; voting rights depend on the share class.</p><p>A bond is a debt instrument. For a plain fixed-coupon bond, annual coupon cash flow is <strong>Face value × coupon rate</strong>. A €1,000 bond with a 3.5% coupon pays €35 per year, subject to its terms and issuer performance. An ETF is a fund wrapper that can hold shares, bonds or other assets; it is not itself an asset class.</p>",questions:[
+ {q:"You own 80 shares out of 4,000,000 shares outstanding. What percentage of the company is that?",a:0.002,t:0.0001,solution:"80 ÷ 4,000,000 × 100 = 0.002%."},
+ {q:"A €2,000 bond has a 4.25% annual coupon. Calculate annual coupon cash flow (€).",a:85,t:0.01,solution:"€2,000 × 0.0425 = €85."},
+ {q:"A fund holds €6m in shares and €4m in bonds. What percentage is allocated to bonds (%)?",a:40,t:0.01,solution:"€4m ÷ €10m × 100 = 40%."}
+ ]},
+ a3:{worked:"<h2>Worked application: return and volatility are different</h2><p>Holding A has expected return 6% and annual volatility 12%. Holding B has expected return 8% and volatility 22%. Expected return is a model estimate; volatility describes the dispersion of historical or modelled returns. It is not the probability of losing money and does not describe every extreme outcome.</p><p><strong>Holding-period return</strong> = (ending value − starting value + cash income) ÷ starting value. If a €1,000 holding ends at €1,050 and paid €20 income, the return is 7%.</p>",questions:[
+ {q:"A €2,400 investment ends at €2,520 and pays €48 income. Calculate the holding-period return (%) using the formula above.",a:7,t:0.02,solution:"(2,520 − 2,400 + 48) ÷ 2,400 × 100 = 7%."},
+ {q:"A portfolio has 70% in an asset with expected return 5% and 30% in one with expected return 9%. What is the weighted expected return (%)?",a:6.2,t:0.02,solution:"0.70 × 5% + 0.30 × 9% = 6.2%."},
+ {q:"A €1,500 position loses 8%. What is its value after the loss (€)?",a:1380,t:0.5,solution:"€1,500 × (1 − 0.08) = €1,380."}
+ ]},
+ a4:{worked:"<h2>Worked application: nominal versus real interest</h2><p>The Fisher relationship is <strong>(1 + nominal rate) = (1 + real rate)(1 + inflation)</strong>. Rearranging gives real rate = (1 + nominal rate) ÷ (1 + inflation) − 1. If a deposit pays 4% while inflation is 3%, the exact real rate is 1.04 ÷ 1.03 − 1 = 0.97%, not exactly 1%.</p><p>Central banks influence short-term interest rates, but market yields also reflect expected inflation, real rates, credit risk, liquidity and term premia. A policy-rate change does not mechanically move every borrowing rate by the same amount.</p>",questions:[
+ {q:"Nominal interest is 5% and inflation is 2%. Calculate the exact real rate (%) to two decimals.",a:2.94,t:0.02,solution:"(1.05 ÷ 1.02 − 1) × 100 = 2.94%."},
+ {q:"Prices rise from an index level of 120 to 123.6. What is the inflation rate (%)?",a:3,t:0.01,solution:"(123.6 ÷ 120 − 1) × 100 = 3%."},
+ {q:"A €4,000 balance earns 3.5% nominal interest for one year. What is the nominal ending balance (€), before tax?",a:4140,t:0.5,solution:"€4,000 × 1.035 = €4,140."}
+ ]},
+ a5:{worked:"<h2>Worked application: compound growth</h2><p>Compound growth is <strong>FV = PV × (1 + r)<sup>n</sup></strong>. For €1,000 at 5% for three years: €1,000 × 1.05³ = €1,157.63. The interest earned in each year remains invested, so later interest is earned on a larger balance.</p><p>For regular end-of-period contributions, the future value of an ordinary annuity is <strong>FV = PMT × [((1 + r)<sup>n</sup> − 1) ÷ r]</strong>. This assumes a constant rate and equal deposits at each period; real returns are variable.</p>",questions:[
+ {q:"What is the future value of €2,000 invested for 4 years at 4% annually? Enter euros to two decimals.",a:2339.72,t:0.03,solution:"2,000 × 1.04⁴ = €2,339.72."},
+ {q:"€100 is deposited at the end of each year for 3 years. At 5% annually, calculate the future value at the end of year 3 (€), rounded to two decimals.",a:315.25,t:0.03,solution:"100 × [((1.05³ − 1) ÷ 0.05)] = €315.25."},
+ {q:"At 6% annual compound growth, approximately how many years does it take money to double using the Rule of 72?",a:12,t:0.01,solution:"72 ÷ 6 = approximately 12 years. This is a shortcut, not an exact result."}
+ ]},
+ a6:{worked:"<h2>Worked application: concentration and diversification</h2><p>Portfolio weights should sum to 100%. If four holdings have weights of 40%, 30%, 20% and 10%, the largest position contributes 40% of the portfolio's market value. A simple concentration indicator is the Herfindahl-Hirschman Index: <strong>HHI = Σwᵢ²</strong>, using decimal weights or percentage weights consistently. With percentage weights, this example gives 3,000 points.</p><p>Diversification depends on correlations as well as weights. Two funds with different names may own many of the same companies, so the number of funds alone can overstate diversification.</p>",questions:[
+ {q:"A portfolio has weights 50%, 25%, 15% and 10%. Calculate HHI using percentage weights (e.g. 3,000).",a:3450,t:1,solution:"50² + 25² + 15² + 10² = 3,450."},
+ {q:"Two equally weighted assets have correlation −1 and equal volatility. In the idealised two-asset variance model, what is portfolio volatility as a percentage of one asset's volatility?",a:0,t:0.01,solution:"With equal weights and perfectly negative correlation, the two equal risk contributions offset in this simplified model, producing 0% volatility."},
+ {q:"A €12,000 portfolio allocates 35% to one fund. What is the value of that holding (€)?",a:4200,t:0.5,solution:"€12,000 × 0.35 = €4,200."}
+ ]},
+ b1:{worked:"<h2>Worked application: primary and secondary markets</h2><p>When a company issues new shares in an IPO, it receives the proceeds from the primary issuance (after costs). When investors later trade those shares with one another on an exchange, the company generally does not receive the trade proceeds. Exchanges provide price discovery, liquidity and a regulated venue, while clearing and settlement systems help complete transactions.</p><p>A quoted price is not a guarantee that every investor can transact in unlimited size at that price. Bid–ask spreads, market depth, trading hours, currency and settlement rules all matter.</p>",questions:[
+ {q:"The bid is €24.90 and the ask is €25.10. What is the bid–ask spread in cents?",a:20,t:0.01,solution:"€25.10 − €24.90 = €0.20 = 20 cents."},
+ {q:"A company issues 2 million new shares at €15 each. What gross capital is raised (€m)?",a:30,t:0.01,solution:"2,000,000 × €15 = €30,000,000 = €30m."},
+ {q:"You buy 40 shares at €18.50. What is the trade value before costs (€)?",a:740,t:0.01,solution:"40 × €18.50 = €740."}
+ ]},
+ b2:{worked:"<h2>Worked application: index returns and weighting</h2><p>A price-weighted index gives greater influence to higher-priced shares, while a market-cap-weighted index uses company market values (often free-float adjusted). An equal-weighted index assigns equal weights at its rebalance. These methodologies can produce different returns from the same constituents.</p><p>For a market-cap-weighted index, a company's weight is approximately <strong>company market capitalisation ÷ total index market capitalisation</strong>. A €900bn company in a €30tn index has a 3% weight.</p>",questions:[
+ {q:"A company worth €600bn is part of an index worth €24tn. Calculate its index weight (%).",a:2.5,t:0.01,solution:"600 ÷ 24,000 × 100 = 2.5%."},
+ {q:"An index rises from 4,000 to 4,240. Calculate its price return (%).",a:6,t:0.01,solution:"(4,240 ÷ 4,000 − 1) × 100 = 6%."},
+ {q:"In a 25-stock equal-weighted index, what is each stock's weight (%) immediately after rebalancing?",a:4,t:0.01,solution:"100% ÷ 25 = 4%."}
+ ]},
+ b3:{worked:"<h2>Worked application: ETF costs and tracking</h2><p>A fund's ongoing charge is only one part of an investor's experience. A simplified annual cost estimate is <strong>average assets × annual expense rate</strong>. On €8,000 at 0.25%, the arithmetic is €20 per year, although the charge is generally reflected in the fund's net asset value rather than billed as a separate invoice.</p><p>Tracking difference compares the fund's return with its benchmark. Tracking error measures the variability of that difference. An accumulating share class reinvests distributions within the fund; a distributing share class pays them out, subject to fund policy and local tax treatment.</p>",questions:[
+ {q:"A €12,000 fund has an annual expense ratio of 0.18%. Estimate the annual expense in euros.",a:21.6,t:0.02,solution:"€12,000 × 0.0018 = €21.60."},
+ {q:"The fund returns 6.7% and its benchmark returns 7.0%. What is tracking difference in basis points?",a:-30,t:0.1,solution:"6.7% − 7.0% = −0.3 percentage points = −30 basis points."},
+ {q:"A fund distributes €1.20 per unit and you hold 75 units. What cash distribution is due before tax (€)?",a:90,t:0.01,solution:"75 × €1.20 = €90."}
+ ]},
+ b4:{worked:"<h2>Worked application: market capitalisation</h2><p>Market capitalisation is <strong>share price × shares outstanding</strong>. A firm with 50 million shares priced at €24 has a market value of €1.2bn. Enterprise value adjusts equity value for net debt and other claims, often using <strong>EV = market cap + debt − cash</strong> as a simplified starting point.</p><p>Large-, mid- and small-cap labels are relative classifications, not universal guarantees of safety or growth. Free float can also differ from total shares outstanding, affecting index eligibility and weights.</p>",questions:[
+ {q:"A company has 80m shares trading at €12.50. Calculate market capitalisation (€m).",a:1000,t:0.5,solution:"80m × €12.50 = €1,000m."},
+ {q:"Market capitalisation is €2.4bn, debt is €600m and cash is €250m. Calculate simplified enterprise value (€bn).",a:2.75,t:0.01,solution:"2.4 + 0.6 − 0.25 = €2.75bn."},
+ {q:"A founder owns 18m of 60m shares. What is the ownership percentage?",a:30,t:0.01,solution:"18 ÷ 60 × 100 = 30%."}
+ ]},
+ b5:{worked:"<h2>Worked application: drawdowns and recovery</h2><p>A drawdown measures the fall from a previous peak. If an index moves from 5,000 to 4,250, the drawdown is <strong>(4,250 ÷ 5,000) − 1 = −15%</strong>. Returning from 4,250 to 5,000 requires a gain of 17.65%, because the recovery is measured from the lower base.</p><p>A correction is commonly used to describe a decline of around 10% from a recent high, while a bear-market threshold is often defined around 20%. These are conventions, not laws or reliable timing signals.</p>",questions:[
+ {q:"An index falls from 8,000 to 7,200. Calculate the drawdown (%) as a negative number.",a:-10,t:0.01,solution:"(7,200 ÷ 8,000 − 1) × 100 = −10%."},
+ {q:"After that 10% fall, what gain (%) is required to return to 8,000?",a:11.11,t:0.03,solution:"(8,000 ÷ 7,200 − 1) × 100 = 11.11%."},
+ {q:"A €3,000 position rises 12%. What is its new value (€)?",a:3360,t:0.5,solution:"€3,000 × 1.12 = €3,360."}
+ ]},
+ b6:{worked:"<h2>Worked application: currency translation</h2><p>If an investor measures wealth in euros but owns an asset priced in dollars, the euro value depends on both the asset's local return and the exchange rate. With exchange rates expressed as euros per dollar, <strong>euro return = (1 + local asset return) × (1 + FX return) − 1</strong>, where FX return is the change in the euro value of one dollar.</p><p>If the foreign currency strengthens, it can increase the euro return; if it weakens, it can reduce it. Currency movements can amplify or offset local market performance.</p>",questions:[
+ {q:"A US asset rises 8% in dollars while the dollar strengthens 3% against the euro. Calculate the euro return (%) using compounding.",a:11.24,t:0.03,solution:"1.08 × 1.03 − 1 = 11.24%."},
+ {q:"A €1,000 investment converts at €0.90 per dollar. How many dollars are received?",a:1111.11,t:0.1,solution:"€1,000 ÷ €0.90 per dollar = $1,111.11."},
+ {q:"The dollar value of an asset is unchanged, but the dollar weakens 5% against the euro. What is the approximate euro return (%)?",a:-5,t:0.02,solution:"With no local asset return, the euro value falls by 5%."}
+ ]},
+ c1:{worked:"<h2>Worked application: the accounting equation</h2><p>The balance-sheet identity is <strong>Assets = Liabilities + Equity</strong>. If a business has €900m in assets and €560m in liabilities, book equity is €340m. This is an accounting residual, not necessarily the market value of the company.</p><p>Current ratio = current assets ÷ current liabilities. A ratio above 1 means reported current assets exceed current liabilities, but inventory quality, receivable collectability and the timing of cash flows still matter.</p>",questions:[
+ {q:"Assets are €1.8bn and liabilities are €1.1bn. Calculate book equity (€m).",a:700,t:0.5,solution:"€1,800m − €1,100m = €700m."},
+ {q:"Current assets are €240m and current liabilities are €160m. Calculate the current ratio (x).",a:1.5,t:0.01,solution:"240 ÷ 160 = 1.5x."},
+ {q:"A company has €75m cash, €125m receivables and €200m inventory. What are total current assets (€m)?",a:400,t:0.5,solution:"75 + 125 + 200 = €400m."}
+ ]},
+ c2:{worked:"<h2>Worked application: margins and growth</h2><p>Gross margin = (revenue − cost of goods sold) ÷ revenue. Operating margin = operating profit ÷ revenue. Net margin = net income ÷ revenue. These ratios describe different layers of the income statement and should not be used interchangeably.</p><p>If revenue rises from €500m to €550m, revenue growth is <strong>(550 ÷ 500) − 1 = 10%</strong>. If operating profit rises from €50m to €60m, operating margin improves from 10% to 10.91%.</p>",questions:[
+ {q:"Revenue is €800m and cost of goods sold is €480m. Calculate gross margin (%).",a:40,t:0.01,solution:"(800 − 480) ÷ 800 × 100 = 40%."},
+ {q:"Operating profit is €72m on revenue of €600m. Calculate operating margin (%).",a:12,t:0.01,solution:"72 ÷ 600 × 100 = 12%."},
+ {q:"Revenue increases from €250m to €285m. Calculate revenue growth (%).",a:14,t:0.01,solution:"(285 ÷ 250 − 1) × 100 = 14%."}
+ ]},
+ c3:{worked:"<h2>Worked application: valuation and returns on equity</h2><p>Price-to-earnings ratio = share price ÷ earnings per share, or equity market value ÷ net income when definitions align. Return on equity = net income ÷ average shareholders' equity. Debt-to-equity = interest-bearing debt ÷ equity, although definitions vary.</p><p>A 20x P/E means the market price is 20 times the relevant earnings measure. It does not by itself prove a share is expensive or cheap; growth, risk, accounting quality and capital intensity affect interpretation.</p>",questions:[
+ {q:"A share trades at €48 and earns €3 per share. Calculate P/E (x).",a:16,t:0.01,solution:"48 ÷ 3 = 16x."},
+ {q:"Net income is €36m and average equity is €300m. Calculate ROE (%).",a:12,t:0.01,solution:"36 ÷ 300 × 100 = 12%."},
+ {q:"Debt is €180m and equity is €240m. Calculate debt-to-equity (x).",a:0.75,t:0.01,solution:"180 ÷ 240 = 0.75x."}
+ ]},
+ c4:{worked:"<h2>Worked application: measuring a moat</h2><p>A competitive advantage should be connected to an economic mechanism. Switching costs can reduce customer churn; network effects can make a service more useful as participation grows; scale can lower unit costs; intangible assets can support pricing power. A brand name alone is not proof of durable excess returns.</p><p>One diagnostic is return on invested capital: <strong>ROIC = NOPAT ÷ average invested capital</strong>. Compare it with the firm's cost of capital over a long period. Sustained excess returns may indicate an advantage, but accounting adjustments and business cycles matter.</p>",questions:[
+ {q:"NOPAT is €90m and average invested capital is €750m. Calculate ROIC (%).",a:12,t:0.01,solution:"90 ÷ 750 × 100 = 12%."},
+ {q:"A company has 2m customers and annual churn of 8%. How many customers leave in a year, assuming the rate applies to the starting base?",a:160000,t:1,solution:"2,000,000 × 0.08 = 160,000 customers."},
+ {q:"Unit cost falls from €50 to €44. Calculate the percentage reduction (%).",a:12,t:0.01,solution:"(50 − 44) ÷ 50 × 100 = 12%."}
+ ]},
+ c5:{worked:"<h2>Worked application: cash conversion and warning signs</h2><p>Cash conversion can be assessed by comparing operating cash flow with net income over several years. A simplified ratio is <strong>operating cash flow ÷ net income</strong>, but a single year can be distorted by working-capital timing. Persistent divergence deserves investigation rather than an automatic conclusion.</p><p>Other checks include receivables growing faster than sales, repeated “one-off” adjustments, rising debt, related-party transactions and frequent changes in accounting estimates. Red flags are prompts for further work, not proof of misconduct.</p>",questions:[
+ {q:"Operating cash flow is €135m and net income is €150m. Calculate cash conversion (%) as OCF ÷ net income.",a:90,t:0.01,solution:"135 ÷ 150 × 100 = 90%."},
+ {q:"Receivables rise from €80m to €100m. Calculate the percentage increase (%).",a:25,t:0.01,solution:"(100 ÷ 80 − 1) × 100 = 25%."},
+ {q:"Revenue rises 8% while receivables rise 20%. By how many percentage points did receivables growth exceed revenue growth?",a:12,t:0.01,solution:"20% − 8% = 12 percentage points."}
+ ]},
+ d1:{worked:"<h2>Worked application: compounding and contribution timing</h2><p>For a lump sum, <strong>FV = PV(1 + r)<sup>n</sup></strong>. For contributions made at the end of each period, use the ordinary-annuity formula. If deposits are made at the beginning of each period, multiply the ordinary-annuity result by (1 + r), because every contribution receives one extra period of growth.</p><p>Real-world returns vary. A constant-rate calculation is a mathematical illustration, not a forecast of a market return.</p>",questions:[
+ {q:"Calculate the future value of €1,500 after 5 years at 3% compounded annually (€), rounded to two decimals.",a:1738.91,t:0.03,solution:"1,500 × 1.03⁵ = €1,738.91."},
+ {q:"A €200 end-of-year contribution is made for 4 years at 4%. Calculate its future value at the end of year 4 (€), rounded to two decimals.",a:849.73,t:0.03,solution:"200 × [((1.04⁴ − 1) ÷ 0.04)] = €849.73."},
+ {q:"Using the Rule of 72, estimate the doubling time at 8% annual growth (years).",a:9,t:0.01,solution:"72 ÷ 8 = approximately 9 years."}
+ ]},
+ d2:{worked:"<h2>Worked application: compare a strategy with a benchmark</h2><p>Market timing requires two decisions: when to exit and when to re-enter. Missing a small number of strong market days can materially change a historical result, but the exact impact depends on the market and sample period. Such studies are descriptive, not proof that remaining invested is always optimal for every person or liability.</p><p>Annualised compound return is <strong>(ending value ÷ starting value)<sup>1/n</sup> − 1</strong>. It is a useful way to compare multi-year growth rates, but it does not show the volatility or drawdowns experienced along the path.</p>",questions:[
+ {q:"An index grows from 1,000 to 1,331 over 3 years. Calculate its annualised compound return (%).",a:10,t:0.02,solution:"(1,331 ÷ 1,000)^(1/3) − 1 = 10%."},
+ {q:"A €5,000 investment grows to €6,000. Calculate the cumulative return (%).",a:20,t:0.01,solution:"(6,000 ÷ 5,000 − 1) × 100 = 20%."},
+ {q:"An investment loses 10% in year one and gains 10% in year two. What is the cumulative two-year return (%)?",a:-1,t:0.02,solution:"1 × 0.90 × 1.10 = 0.99, so the cumulative return is −1%."}
+ ]},
+ d3:{worked:"<h2>Worked application: costs and behaviour</h2><p>Small recurring costs compound too. A simplified fee drag estimate compares <strong>FV with fee = PV(1 + r − f)<sup>n</sup></strong> with the no-fee result, where f is an annual fee approximation. Real fund fees are applied under fund rules and returns vary, so this is only an illustration.</p><p>Another common mistake is confusing a familiar brand or recent performance with evidence of future returns. A process should identify costs, risk, diversification, liquidity and the reason an asset belongs in a plan.</p>",questions:[
+ {q:"A €10,000 balance earns 6% gross and has an annual fee approximation of 0.5%. What is the approximate one-year net return (%)?",a:5.5,t:0.01,solution:"6.0% − 0.5% = approximately 5.5% before other costs and taxes."},
+ {q:"A €2,000 position represents 8% of a portfolio. What is the total portfolio value (€)?",a:25000,t:0.5,solution:"€2,000 ÷ 0.08 = €25,000."},
+ {q:"A portfolio turnover rate is 40% and its average value is €50,000. What value of holdings is turned over under this simplified measure (€)?",a:20000,t:0.5,solution:"€50,000 × 0.40 = €20,000."}
+ ]},
+ d4:{worked:"<h2>Worked application: loss aversion and base rates</h2><p>Loss aversion describes the tendency for losses to feel more significant than equivalent gains. It can contribute to holding losing positions too long or reacting strongly to short-term price movements. Behavioural concepts describe patterns; they do not diagnose an individual.</p><p>Base-rate neglect occurs when a vivid signal overwhelms the underlying frequency of an event. Bayesian updating combines the prior probability with how likely the evidence is under competing explanations.</p>",questions:[
+ {q:"A position falls from €100 to €80. What percentage gain is required to return to €100?",a:25,t:0.01,solution:"(100 ÷ 80 − 1) × 100 = 25%."},
+ {q:"An event has a 10% prior probability. A test is positive 80% of the time when the event occurs and 20% of the time when it does not. Calculate P(event | positive) (%).",a:30.77,t:0.03,solution:"(0.8 × 0.1) ÷ [(0.8 × 0.1) + (0.2 × 0.9)] = 0.3077 = 30.77%."},
+ {q:"A portfolio falls 12% and then rises 12%. What is the cumulative return (%)?",a:-1.44,t:0.02,solution:"0.88 × 1.12 − 1 = −1.44%."}
+ ]},
+ d5:{worked:"<h2>Worked application: define a measurable objective</h2><p>A useful investment policy statement distinguishes objectives, constraints and review rules. A nominal target should be checked against inflation: the exact real return formula is <strong>(1 + nominal return) ÷ (1 + inflation) − 1</strong>. A goal should also state its time horizon, liquidity needs and tolerance for uncertainty.</p><p>For example, “grow capital” is difficult to evaluate. “Fund a known expense in three years while preserving access to the required amount” is more measurable and makes the relevant constraints clearer. This is a planning exercise, not a recommendation about which asset to buy.</p>",questions:[
+ {q:"A nominal objective is 6% and expected inflation is 2%. Calculate the exact real objective (%) to two decimals.",a:3.92,t:0.02,solution:"(1.06 ÷ 1.02 − 1) × 100 = 3.92%."},
+ {q:"A goal is €9,000 and the current balance is €6,500. What is the funding gap (€)?",a:2500,t:0.01,solution:"€9,000 − €6,500 = €2,500."},
+ {q:"A portfolio is reviewed quarterly. How many scheduled reviews are there in 3 years?",a:12,t:0.01,solution:"4 reviews per year × 3 years = 12."}
+ ]},
+ d6:{worked:"<h2>Worked application: portfolio rebalancing</h2><p>Suppose a portfolio starts with 60% in Asset A and 40% in Asset B. After market movements, the weights become 68% and 32%. Rebalancing means changing holdings to restore a chosen target allocation. The required trades depend on the current portfolio value and target weights.</p><p>For a €10,000 portfolio with a 60/40 target, target values are €6,000 and €4,000. If current values are €6,800 and €3,200, a simple rebalance would reduce A by €800 and increase B by €800 before taxes, costs and other constraints.</p>",questions:[
+ {q:"A €25,000 portfolio has a 60% target weight in Asset A. What is the target value (€)?",a:15000,t:0.5,solution:"€25,000 × 0.60 = €15,000."},
+ {q:"Asset A currently has a value of €16,250 against that €15,000 target. How much would need to be reduced (€)?",a:1250,t:0.5,solution:"€16,250 − €15,000 = €1,250."},
+ {q:"A portfolio's 50/50 target has drifted to 55/45. By how many percentage points is Asset A above target?",a:5,t:0.01,solution:"55% − 50% = 5 percentage points."}
+ ]}
+};
+
+function renderPracticeSet(id, data, prefix){
+ if(!data || !data.questions) return "";
+ return '<div class="practice-box expanded-practice"><h3>'+data.title+'</h3><p>Try each question before opening its explanation. Enter a number only; use the unit stated in the question.</p>'+data.questions.map((q,i)=>'<div class="practice-question"><p><strong>Question '+(i+1)+'.</strong> '+q.q+'</p><label for="'+prefix+'-'+id+'-'+i+'">Your answer</label><input class="practice-input" id="'+prefix+'-'+id+'-'+i+'" type="number" step="any"><button class="btn btn-ghost" onclick="checkLearningAnswer(\''+prefix+'\',\''+id+'\','+i+')">Check answer</button><div class="practice-feedback" id="'+prefix+'-feedback-'+id+'-'+i+'"></div><details class="practice-solution"><summary>Show worked solution</summary><p>'+q.solution+'</p></details></div>').join("")+'</div>';
+}
+function renderIntroPractice(id){return renderPracticeSet(id,INTRO_PRACTICE[id],"intro");}
+function renderCorePractice(id){
+ const x=CORE_PRACTICE[id];if(!x)return "";
+ return '<div class="lesson-key expanded-worked"><h4>Formula sheet and worked application</h4>'+x.worked+'</div>'+renderPracticeSet(id,{title:"Apply what you have learned",questions:x.questions},"core");
+}
+function checkLearningAnswer(prefix,id,index){
+ const data=prefix==="intro"?INTRO_PRACTICE[id]:CORE_PRACTICE[id],q=data&&data.questions[index];
+ const input=document.getElementById(prefix+"-"+id+"-"+index),out=document.getElementById(prefix+"-feedback-"+id+"-"+index);
+ if(!q||!input||!out)return;
+ const value=Number(input.value);
+ if(input.value.trim()===""||!Number.isFinite(value)){out.textContent="Enter a numerical answer first.";out.className="practice-feedback retry";return;}
+ if(Math.abs(value-q.a)<=q.t){out.textContent="Correct. "+q.solution;out.className="practice-feedback good";}
+ else{out.textContent="Not quite. Check your calculation, units and percentage conversion. You can reveal the worked solution below.";out.className="practice-feedback retry";}
+}
+
+const ADVANCED_EXTRA = {
+a1:{worked:"<h2>Further worked problem: real value over several years</h2><p>Suppose €10,000 earns a nominal 4% each year while inflation is 2.5%. The exact real annual return is (1.04 ÷ 1.025) − 1 = 1.4634%. After five years, the purchasing-power multiplier is (1.04 ÷ 1.025)<sup>5</sup>, approximately 1.075. A nominal balance of €12,166.53 therefore buys about €10,751 in starting-year prices.</p><p><strong>Formula:</strong> Real FV = PV × [(1 + nominal return) ÷ (1 + inflation)]<sup>n</sup>. This assumes constant annual rates.</p>",questions:[
+{q:"Nominal return is 6% and inflation is 3%. Calculate the exact real return (%) to two decimals.",a:2.91,t:0.02,solution:"(1.06 ÷ 1.03 − 1) × 100 = 2.91%."},
+{q:"€5,000 is held for 3 years with nominal growth of 5% and inflation of 2% each year. Calculate its real value in starting-year euros, rounded to the nearest euro.",a:5445,t:2,solution:"5,000 × (1.05 ÷ 1.02)³ ≈ €5,445."},
+{q:"If nominal return is 2% and inflation is 4%, calculate exact real return (%) to two decimals.",a:-1.92,t:0.02,solution:"(1.02 ÷ 1.04 − 1) × 100 = −1.92%."}
+]},
+a2:{worked:"<h2>Further worked problem: correlation changes portfolio risk</h2><p>For two assets, variance is σp² = wA²σA² + wB²σB² + 2wAwBσAσBρ. With 50/50 weights, volatilities of 20% and 10%, and correlation 0.30, variance = 0.25(0.04) + 0.25(0.01) + 0.5(0.20)(0.10)(0.30) = 0.0205. Standard deviation is √0.0205 = 14.32%.</p><p>Covariance is Cov(A,B) = ρABσAσB. Correlation is unitless; covariance is expressed in squared-return units. Estimates depend on the sample window and can be unstable.</p>",questions:[
+{q:"Using the same 50/50 portfolio and volatilities of 20% and 10%, what is portfolio standard deviation if correlation is zero (%)?",a:15.81,t:0.04,solution:"Variance = 0.25(0.04) + 0.25(0.01) = 0.0125. √0.0125 = 11.18%.",},
+{q:"Two assets have standard deviations 15% and 8%, with correlation 0.5. Calculate covariance in decimal-return units.",a:0.006,t:0.0001,solution:"Covariance = 0.5 × 0.15 × 0.08 = 0.006."},
+{q:"A 70/30 portfolio has expected returns of 7% and 3%. Calculate weighted expected return (%).",a:5.8,t:0.02,solution:"0.7 × 7% + 0.3 × 3% = 5.8%."}
+]},
+b1:{worked:"<h2>Further worked problem: concentration measures</h2><p>The Herfindahl-Hirschman Index is HHI = Σwᵢ². For weights 40%, 30%, 20%, 10%, HHI = 1,600 + 900 + 400 + 100 = 3,000. The effective number of equally weighted holdings is approximately 10,000 ÷ HHI = 3.33 using percentage weights. This is a simplified concentration diagnostic, not a full measure of factor or sector risk.</p>",questions:[
+{q:"Weights are 50%, 25%, 15%, 10%. Calculate HHI using percentage weights.",a:3450,t:1,solution:"50² + 25² + 15² + 10² = 3,450."},
+{q:"Using HHI 3,450, calculate the effective number of equally weighted holdings (10,000 ÷ HHI), to two decimals.",a:2.9,t:0.02,solution:"10,000 ÷ 3,450 = 2.90."},
+{q:"An index has top-five weights totalling 28%. The remaining 72% is spread across 95 companies. What is the average weight of each remaining company (%) if equal?",a:0.758,t:0.003,solution:"72% ÷ 95 = 0.758%."}
+]},
+b2:{worked:"<h2>Further worked problem: tracking and annualisation</h2><p>Tracking difference over a period is fund return minus benchmark return. If the fund returns 5.2% and benchmark 5.7%, the difference is −0.5 percentage points, or −50 basis points. Over several periods, tracking error is commonly calculated as the standard deviation of periodic active returns, often annualised by multiplying by √periods per year.</p><p><strong>Annualised tracking error</strong> = standard deviation of periodic active returns × √(periods per year). The frequency and annualisation convention must be stated.</p>",questions:[
+{q:"Monthly active-return standard deviation is 0.6%. Estimate annualised tracking error using √12. (%)",a:2.08,t:0.03,solution:"0.6% × √12 = 2.08%."},
+{q:"Fund return is 9.1%, benchmark return 9.8%. Express tracking difference in basis points.",a:-70,t:0.1,solution:"−0.7 percentage points × 100 = −70 basis points."},
+{q:"A fund's annual expense ratio is 0.12%. Approximate annual expenses on average assets of €75,000 (€).",a:90,t:0.02,solution:"€75,000 × 0.0012 = €90."}
+]},
+c1:{worked:"<h2>Further worked problem: cash conversion and accruals</h2><p>Suppose net income is €180m, depreciation and amortisation are €35m, receivables increase by €20m, inventory rises by €10m and payables increase by €5m. A simplified operating cash flow bridge is 180 + 35 − 20 − 10 + 5 = €190m, before other adjustments. Capital expenditure of €70m then gives simplified free cash flow of €120m.</p><p>Working-capital movements affect cash because revenue and expense recognition do not always coincide with cash receipts and payments.</p>",questions:[
+{q:"Net income €120m, D&A €25m, receivables rise €12m, inventory falls €4m, payables rise €3m. Calculate simplified operating cash flow (€m).",a:140,t:0.5,solution:"120 + 25 − 12 + 4 + 3 = €140m."},
+{q:"Using operating cash flow of €140m and capex of €55m, calculate simplified FCF (€m).",a:85,t:0.5,solution:"140 − 55 = €85m."},
+{q:"Current assets are €360m and current liabilities €240m. Calculate the current ratio (x).",a:1.5,t:0.01,solution:"360 ÷ 240 = 1.5x."}
+]},
+c2:{worked:"<h2>Further worked problem: DCF mechanics and sensitivity</h2><p>For explicit forecast cash flows, enterprise value = Σ[FCFₜ ÷ (1 + WACC)ᵗ] + terminal value ÷ (1 + WACC)ⁿ. Under the Gordon growth method, terminal value at year n is FCFₙ₊₁ ÷ (WACC − g). If FCF₅ is €120m, g is 2.5% and WACC is 8.5%, terminal value is 120 × 1.025 ÷ (0.085 − 0.025) = €2,050m at year five, before discounting.</p><p>WACC is a weighted cost of debt and equity capital. The model requires consistent currency, inflation basis, cash-flow definition and discount rate. A lower WACC or higher perpetual growth increases estimated value, often materially.</p>",questions:[
+{q:"FCF next year is €80m, WACC 9% and perpetual growth 3%. Calculate terminal value (€m).",a:1333.33,t:1,solution:"80 ÷ (0.09 − 0.03) = €1,333.33m."},
+{q:"A €100m cash flow is received in 3 years. Discount it at 8%. Calculate present value (€m) to two decimals.",a:79.38,t:0.03,solution:"100 ÷ 1.08³ = €79.38m."},
+{q:"Capital structure is 70% equity at 10% cost and 30% debt at 5% after-tax cost. Calculate WACC (%) under these assumptions.",a:8.5,t:0.02,solution:"0.70 × 10% + 0.30 × 5% = 8.5%."}
+]},
+d1:{worked:"<h2>Further worked problem: sequence and withdrawal effects</h2><p>With no external cash flows, multiplying the same set of periodic gross returns gives the same terminal value regardless of order. With withdrawals, the timing matters because units are sold at different prices. A simplified recovery formula after a drawdown L is <strong>recovery = 1 ÷ (1 − L) − 1</strong>.</p><p>A 40% loss requires a 66.67% gain to recover. The percentage asymmetry becomes more pronounced as the loss deepens.</p>",questions:[
+{q:"A portfolio falls 35%. What percentage gain is required to recover? (%)",a:53.85,t:0.03,solution:"1 ÷ (1 − 0.35) − 1 = 53.85%."},
+{q:"A €20,000 portfolio loses 18%. What is its value after the loss (€)?",a:16400,t:0.5,solution:"20,000 × 0.82 = €16,400."},
+{q:"A portfolio returns +10%, then −10%. Calculate the cumulative return (%).",a:-1,t:0.02,solution:"1.10 × 0.90 − 1 = −1%."}
+]},
+d2:{worked:"<h2>Further worked problem: Bayes in odds form</h2><p>Bayes' rule can be expressed using odds: posterior odds = prior odds × likelihood ratio. If the prior probability is 20%, prior odds are 0.2 ÷ 0.8 = 0.25. If evidence is three times as likely under the hypothesis than under the alternative, posterior odds are 0.75. Converting back gives probability = 0.75 ÷ 1.75 = 42.86%.</p><p>Likelihood ratios help separate how surprising evidence is under competing explanations. They do not remove uncertainty or guarantee that the model captures every relevant explanation.</p>",questions:[
+{q:"Prior probability is 10%. Evidence is four times as likely under H as not-H. Calculate posterior probability (%) using Bayes' rule.",a:30.77,t:0.03,solution:"Prior odds = 0.1/0.9 = 1/9. Posterior odds = 4/9. Probability = 4/13 = 30.77%."},
+{q:"Prior probability is 40%. A signal occurs 60% of the time under H and 20% under not-H. Calculate posterior probability (%) to two decimals.",a:66.67,t:0.03,solution:"(0.6 × 0.4) ÷ [(0.6 × 0.4) + (0.2 × 0.6)] = 0.24/0.36 = 66.67%."},
+{q:"A posterior probability is 75%. Convert this to posterior odds (x to 1).",a:3,t:0.01,solution:"0.75 ÷ 0.25 = 3, so odds are 3:1."}
+]}
+};
+for(const lesson of ADVANCED_LESSONS){
+ const extra=ADVANCED_EXTRA[lesson.id];
+ if(!extra) continue;
+ const more=extra.questions.map((q,i)=>({q:q.q,a:q.a,t:q.t,solution:q.solution}));
+ lesson.body += extra.worked + '<div class="practice-box expanded-practice"><h3>More problems</h3><p>These questions extend the worked example. Try them before revealing the method.</p>'+more.map((q,i)=>'<div class="practice-question"><p><strong>Problem '+(i+1)+'.</strong> '+q.q+'</p><label for="adv-extra-'+lesson.id+'-'+i+'">Your answer</label><input class="practice-input" id="adv-extra-'+lesson.id+'-'+i+'" type="number" step="any"><button class="btn btn-ghost" onclick="checkAdvancedExtra(\''+lesson.id+'\','+i+')">Check answer</button><div class="practice-feedback" id="adv-extra-feedback-'+lesson.id+'-'+i+'"></div><details class="practice-solution"><summary>Show worked solution</summary><p>'+q.solution+'</p></details></div>').join("")+'</div>';
+}
+function checkAdvancedExtra(id,index){
+ const q=ADVANCED_EXTRA[id]&&ADVANCED_EXTRA[id].questions[index],input=document.getElementById('adv-extra-'+id+'-'+index),out=document.getElementById('adv-extra-feedback-'+id+'-'+index);
+ if(!q||!input||!out)return;const value=Number(input.value);
+ if(input.value.trim()===""||!Number.isFinite(value)){out.textContent="Enter a numerical answer first.";out.className="practice-feedback retry";return;}
+ if(Math.abs(value-q.a)<=q.t){out.textContent="Correct. "+q.solution;out.className="practice-feedback good";}
+ else{out.textContent="Not quite. Check the formula, units and calculation. Reveal the worked solution when ready.";out.className="practice-feedback retry";}
+}
+
+/* Additional layout for multi-part practice sets. */
+(function(){
+ const style=document.createElement("style");
+ style.textContent=".expanded-worked{margin-top:30px;padding:24px}.expanded-worked h2{font-size:25px;margin:26px 0 10px;color:var(--navy)}.expanded-worked p{margin:0 0 14px;line-height:1.8}.expanded-practice{margin-top:32px}.practice-question{padding:18px 0;border-top:1px solid var(--border-light)}.practice-question:first-of-type{border-top:0}.practice-question p{margin-bottom:10px}.practice-question label{display:block;font-size:12px;font-weight:600;color:var(--text-muted)}.practice-question .btn{margin-left:8px;padding:10px 15px;font-size:12px}.practice-solution{margin-top:10px;font-size:13px;color:var(--text-mid)}.practice-solution summary{cursor:pointer;color:var(--gold);font-weight:600}.practice-solution p{margin-top:8px;line-height:1.7}";
+ document.head.appendChild(style);
+})();
